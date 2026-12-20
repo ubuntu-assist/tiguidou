@@ -20,14 +20,22 @@ Fonctionnalité: Pass payés par Mobile Money
 
     Scénario: Paiement refusé
       Quand Aïcha achète le "Pass 7 jours" avec "Orange Money"
-      Et l'opérateur refuse le paiement
+      Et l'opérateur refuse le paiement de référence "MP-48213"
       Alors aucun pass n'est activé
-      Et elle voit « Le paiement n'est pas passé. Aucun montant n'a été débité de notre côté. Réessaie ou choisis un autre moyen. »
+      Et elle voit « Le paiement n'a pas été confirmé. Si ton compte a été débité, ton pass s'activera dès la confirmation. Sinon, réessaie ou choisis un autre moyen. Référence : MP-48213 »
 
     Scénario: Le montant est dans la devise du pays
       Étant donné que Koffi est connecté en Côte d'Ivoire
       Quand Koffi achète le "Pass 7 jours"
       Alors le paiement demandé est de 2 500 en "XOF"
+
+  Règle: Les dates sont affichées dans le fuseau du pays du candidat
+
+    Scénario: Activation d'un pass en Côte d'Ivoire
+      Étant donné que Koffi est connecté en Côte d'Ivoire
+      Quand Koffi achète le "Pass 7 jours" avec "Wave"
+      Et l'opérateur confirme le paiement
+      Alors il voit « Ton pass 7 jours est actif jusqu'au 8 mars à 8 h 00. »
 
   Règle: Les notifications de paiement sont fiables
 
@@ -57,6 +65,19 @@ Fonctionnalité: Pass payés par Mobile Money
       Quand elle achète un nouveau "Pass 7 jours" le "2027-03-01 09:00"
       Alors son pass est actif jusqu'au "2027-03-11 09:00"
 
+  Règle: Un remboursement retire uniquement la durée du pass remboursé
+
+    Scénario: Remboursement d'un pass unique
+      Étant donné qu'Aïcha a acheté un "Pass 7 jours" le "2027-02-27 09:00"
+      Quand un administrateur rembourse cet achat le "2027-03-01 09:00"
+      Alors elle n'a plus de pass actif
+
+    Scénario: Remboursement d'un pass cumulé
+      Étant donné qu'Aïcha a acheté un "Pass 7 jours" le "2027-02-25 09:00"
+      Et qu'elle a acheté un second "Pass 7 jours" le "2027-03-01 09:00"
+      Quand un administrateur rembourse le second achat
+      Alors son pass est actif jusqu'au "2027-03-04 09:00"
+
   Règle: L'accès est vérifié au démarrage d'une tâche
 
     Scénario: Tâche commencée avant l'expiration
@@ -69,3 +90,26 @@ Fonctionnalité: Pass payés par Mobile Money
       Étant donné qu'Aïcha n'a pas de pass actif
       Quand elle veut commencer "TCF EO tâche 2"
       Alors on lui propose le "Pass 7 jours"
+
+  Règle: L'usage d'un pass est plafonné chaque jour
+
+    Contexte:
+      Étant donné que la limite d'usage raisonnable est de 20 tâches orales et 20 corrections écrites par jour
+
+    Plan du scénario: Limite journalière atteinte
+      Étant donné qu'Aïcha a un pass actif
+      Et qu'elle a déjà fait 20 <activité> aujourd'hui
+      Quand elle veut commencer "<tâche>"
+      Alors la tâche ne démarre pas
+      Et on lui indique qu'elle pourra reprendre demain
+
+      Exemples:
+        | activité            | tâche          |
+        | tâches orales       | TCF EO tâche 1 |
+        | corrections écrites | TCF EE tâche 2 |
+
+    Scénario: Sous la limite journalière
+      Étant donné qu'Aïcha a un pass actif
+      Et qu'elle a déjà fait 19 tâches orales aujourd'hui
+      Quand elle veut commencer "TCF EO tâche 1"
+      Alors la tâche démarre

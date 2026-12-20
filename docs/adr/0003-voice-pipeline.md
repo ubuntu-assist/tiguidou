@@ -14,8 +14,10 @@ natural French voices, full control over examiner behaviour and grading, and acc
 3. Turn-based only (push-to-talk upload): simplest, least exam-like; kept as degraded mode.
 
 ## Decision
-Option 2 by default, option 3 as automatic fallback. LLM = Claude (model ids via env; examiner turns on the fastest
-model that passes examiner evals, grading on the strongest).
+Option 2 by default, option 3 as automatic fallback. LLM = Claude, model ids via env, no fallback chain:
+`AI_MODEL_EXAMINER` for live examiner turns (the fastest model that passes examiner evals), streamed as plain French
+text to TTS; `AI_MODEL_GRADER` for all grading (the strongest); `AI_MODEL_FAST` for light tasks (recitation
+explanation, diagnostic summary, post-turn classification of examiner turns).
 
 Vendor selection (milestone M4), shortlist 3 STT and 3 TTS vendors that have LiveKit Agents plugins or can be wrapped:
 - STT: word error rate on the `accent-fairness` set (CM, CI, SN, CD, FR, QC speakers), gap between groups,

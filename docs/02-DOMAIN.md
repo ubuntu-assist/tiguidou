@@ -24,6 +24,9 @@
 | Note brute | `RawScore` | Score on the exam's scale (e.g. 0–20 for TCF EO/EE, 0–699 for TCF CO/CE) |
 | Niveau NCLC | `NclcLevel` | Niveaux de compétence linguistique canadiens, 1–12 (English CLB equivalent) |
 | Fourchette | `NclcRange` | Estimated interval, e.g. NCLC 8–9 |
+| Objectif | `SkillTarget` | Target NCLC per skill; defaults to the candidate's overall `target_nclc` |
+| Compétence limitante | `LimitingSkill` | The skill with the lowest range (rule below) |
+| Correspondance de calibration | `CalibrationMapping` | Versioned mapping criterion bands → raw score (docs/07); `provisional` until fitted on rated data |
 | Diagnostic | `Diagnostic` | Free short assessment producing an estimate per skill |
 | Pass | `Pass` | Paid time-boxed access (e.g. 7 days) |
 | Droit d'accès | `Entitlement` | What a pass unlocks, valid from/to |
@@ -48,6 +51,8 @@ EO tasks (TODO(verify) timings):
 1. **Entretien dirigé** — no preparation, about 2 min: the examiner asks about the candidate (life, work, plans).
 2. **Exercice en interaction** — about 2 min preparation, about 5 min 30: the candidate must obtain information
    in a role-play (e.g. ask questions to organise an activity). The examiner plays the other party.
+   TODO(verify): whether the 5 min 30 **includes** the 2 min of preparation. The ~12 min total suggests it does
+   (2 min preparation + 3 min 30 exchange). Scenarios use neutral test values from a test spec, never these values.
 3. **Expression d'un point de vue** — no preparation, about 4 min 30: give and defend an opinion on a question.
 
 ## TEF Canada — format (TODO(verify) all values)
@@ -79,7 +84,24 @@ skills:
   EO: [ ... ]
 ```
 
-- The loader rejects a spec with `verified_on: null` when `NODE_ENV=production` (feature `exam-specs.feature`).
+- The loader rejects a spec with `verified_on: null` in the `production` **and** `staging` environments
+  (`APP_ENV`); in `local`/`test` it loads with a warning (feature `exam-specs.feature`).
+- Scenarios never use the real values: they give a test spec or test table inside the scenario.
+
+## CEFR ↔ NCLC mapping (comprehension diagnostic only)
+
+The comprehension diagnostic estimates a CEFR level, then converts it to an NCLC range with a mapping stored in
+exam-specs, versioned and verified like the NCLC tables:
+
+```yaml
+# packages/exam-specs/cefr-nclc.yaml
+version: 2026-01
+source: TODO(verify) official source for the CEFR ↔ NCLC correspondence
+verified_on: null
+levels:
+  B2: { nclc_min: TODO, nclc_max: TODO }   # TODO(verify) every row
+```
+It is **not** used to display levels: displayed levels are always NCLC (or « Estimation trop incertaine »).
 - Express Entry: points depend on the NCLC of **each** of the four skills; the weakest skill often limits the result.
   Tiguidou always shows the four levels separately and highlights the limiting one.
 
@@ -94,14 +116,23 @@ calibrate them against human-graded samples (docs/07):
 | Coherence and cohesion (connecteurs, organisation) | ✓ | ✓ |
 | Lexical range and accuracy | ✓ | ✓ |
 | Grammatical control | ✓ | ✓ |
-| Interaction (relances, reformulation, stratégies) | ✓ T2 | — |
+| Register and format (registre, genre du texte) | — | ✓ |
+| Interaction (relances, reformulation, stratégies) | ✓ TCF tâche 2 only (`null` on T1/T3) | — |
 | Fluency and intelligibility (not accent) | ✓ | — |
-| Spontaneity / adaptation (anti-recitation signal) | ✓ | — |
+| Spontaneity / adaptation (anti-recitation signal) | ✓ (the only criterion recitation affects) | — |
+
+Writing therefore has **5 criteria**, TCF oral tâche 2 has 7, tâches 1 and 3 have 6.
 
 ## Domain invariants (tested)
 - An Evaluation always carries: exam, skill, task, raw score estimate, NCLC estimate, NCLC range, confidence,
-  model id, prompt version, exam-spec version.
-- An NCLC range never spans more than 2 levels when shown as a number; otherwise we show a band (« niveau B2 environ »).
+  model id, prompt version, calibration version (and whether it is provisional), exam-spec version.
+- A numeric NCLC range is shown only if `max − min ≤ 1` (8–9 shown, 7–9 too wide). Otherwise the UI shows
+  « Estimation trop incertaine » and offers to redo the task. No CEFR band is ever displayed.
+- While the calibration mapping is **provisional** (v0, docs/07): the range always spans 2 levels, confidence is
+  « indicative », and the report says the estimate is being calibrated.
+- Limiting skill (deterministic): the skill with the lowest range, compared by lower bound, then by upper bound;
+  ties broken in the order EO, EE, CO, CE. The suggested exercise comes from a config table (skill × level → task code).
+- Target reached = lower bound of the range ≥ the skill's target (NCLC 8–9 with target 9 = not reached).
 - A candidate can only start a paid task with an active Entitlement covering it at start time; a task in progress
   can finish even if the pass expires during it.
 - A diagnostic result is never presented as an official result.

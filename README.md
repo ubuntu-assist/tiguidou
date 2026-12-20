@@ -21,7 +21,7 @@ docs/
   10-SECURITY-PRIVACY.md       Personal data, voice recordings, consent, secrets
   11-ROADMAP.md                Milestones mapped to feature files
   12-CONTENT-GUIDELINES.md     Voice, tone, French typography, banned claims
-  adr/                         Architecture Decision Records (0000 template + 11 decisions)
+  adr/                         Architecture Decision Records (0000 template + 12 decisions)
 features/                      Gherkin specifications in French (the source of truth; @py = bound in Python)
 .claude/commands/              Slash commands: /bdd, /scenarios, /review, /eval, /next
 .claude/agents/                Subagents: gherkin-author, bdd-reviewer, exam-expert

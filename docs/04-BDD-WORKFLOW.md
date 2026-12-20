@@ -47,7 +47,9 @@ additionally get browser/device bindings. The TypeScript Cucumber profile exclud
 ## Gherkin conventions
 
 - Language header `# language: fr`. Keywords: `Fonctionnalité`, `Contexte`, `Règle`, `Scénario`,
-  `Plan du scénario`, `Exemples`, `Étant donné que`, `Quand`, `Alors`, `Et`, `Mais`.
+  `Plan du scénario`, `Exemples`, `Étant donné que`, `Quand`, `Alors`, `Et`, `Mais`. The other official French forms
+  of *Given* are valid too: `Étant donné qu'…`, `Étant donné l'…`, `Étant donné la …`, `Étant donné une …`,
+  `Étant donné deux …`.
 - One `Fonctionnalité` per file, with a user-story header:
   ```
   Fonctionnalité: Diagnostic NCLC gratuit
@@ -63,13 +65,19 @@ additionally get browser/device bindings. The TypeScript Cucumber profile exclud
 - Use `Plan du scénario` for tables of examples (e.g. score → NCLC).
 - No technical words in steps (no "API", "base de données", "JSON", "200").
 - Persona names: Aïcha (Douala, MTN MoMo), Koffi (Abidjan, Orange Money / Wave).
+- **Configurable thresholds are stated in a `Contexte` step** (e.g. « Et que le seuil de relance est 0,7 »), never
+  left implicit.
+- **Exam facts are spec-driven**: scenarios give neutral test values (« 120 secondes de préparation puis 210 secondes
+  d'échange », a test NCLC table), never the real exam values, which live only in `packages/exam-specs`.
 
 ## Tags
 
 | Tag | Meaning |
 |---|---|
 | `@mvp` `@v1.x` | release scope |
-| `@diagnostic` `@oral` `@ecrit` `@paiement` `@auth` `@partage` `@conformite` `@calibration` | area |
+| `@diagnostic` `@oral` `@ecrit` `@paiement` `@auth` `@partage` `@conformite` `@calibration` `@progression` | area |
+| `@specs` | area: exam specs loader, versioning and NCLC conversion |
+| `@faible-connexion` | area: low or costly connectivity, data usage, offline use |
 | `@ui` | also run as a browser scenario |
 | `@py` | bound in Python (pytest-bdd), audio-ml service |
 | `@mobile` | also run on the Android app (Maestro), from M8 |
@@ -84,7 +92,8 @@ additionally get browser/device bindings. The TypeScript Cucumber profile exclud
 - The World holds: clock (`FakeClock`, fixed to `2027-03-01T09:00:00+01:00` unless a step sets it), fakes,
   repositories, current candidate, last result.
 - Parameter types: `{montant}` → `Money` ("2 500 FCFA"), `{nclc}` → `NclcLevel` ("NCLC 9"), `{plage}` → `NclcRange`,
-  `{durée}` ("7 jours"), `{téléphone}` (E.164 or local Cameroonian format).
+  `{durée}` ("7 jours"), `{téléphone}` (E.164, or local format: CM 9 digits, CI 10 digits). `{montant}` takes its
+  currency from the current candidate's country (« 2 500 FCFA » = XAF in CM, XOF in CI).
 - Steps must be **reusable and unambiguous**; run `pnpm test:bdd -- --dry-run` to find undefined/ambiguous steps.
 - Never assert on CSS or copy that may change, except legally required copy (non-affiliation, estimation labels)
   which is asserted exactly.
@@ -93,7 +102,9 @@ additionally get browser/device bindings. The TypeScript Cucumber profile exclud
 AI outputs are non-deterministic. In BDD:
 - Fakes return scripted outputs; scenarios verify **what the product does with them** (e.g. a recitation signal above
   threshold triggers a spontaneous follow-up and appears in feedback).
-- The **quality** of real model outputs is verified by evals (docs/07), not by Cucumber.
+- The **quality** of real model outputs is verified by evals (docs/07), not by Cucumber. Quantitative fairness
+  (accent gap ≤ 0.5/20) is an eval gate; scenarios only assert what the product controls (e.g. the grader never
+  receives the candidate's country, city or accent).
 
 ## Definition of Ready (a story can enter automation when)
 - Rules and examples exist; open questions answered

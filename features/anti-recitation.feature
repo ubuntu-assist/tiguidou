@@ -8,12 +8,12 @@ Fonctionnalité: Détection de la récitation
   Contexte:
     Étant donné que Koffi est connecté avec un pass actif
     Et qu'il passe "TCF EO tâche 3"
+    Et que le seuil de relance est 0,7
 
   Règle: Une réponse qui semble récitée déclenche une relance imprévisible
 
     Scénario: Relance spontanée après un passage récité
       Étant donné que le détecteur estime la récitation de la dernière réponse à 0,82
-      Et que le seuil de relance est 0,7
       Quand l'examinateur prépare sa question suivante
       Alors il pose une question sur un détail concret de la réponse de Koffi
 

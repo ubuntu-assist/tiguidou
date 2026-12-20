@@ -24,8 +24,8 @@
             use cases               │ room per oral attempt
                       │             ▼
                       │   services/examiner-agent (LiveKit Agents worker)
-                      │     VAD + turn detection → STT plugin → ExaminerModel (Claude) → TTS plugin
-                      │     timers & task rules from domain/exam-specs; live recitation hint
+                      │     VAD + turn detection → STT plugin → ExaminerModel (Claude, plain-text stream) → TTS plugin
+                      │     timers & task rules from domain/exam-specs; live recitation hint (audio-ml)
                       │             │ events (turns, attempt ended)
                       ▼             ▼
                PostgreSQL + pgvector ◄──── services/workflows (Inngest) ────► Claude (grader)
@@ -47,9 +47,9 @@
 |---|---|---|---|
 | `apps/web` | TS | PWA, diagnostic, reports, payments UI, share pages (OG images), partner dashboard, BFF route handlers | domain, db, voice, Inngest, PostHog |
 | `apps/mobile` | TS | Android app: oral sessions, practice, offline packs, push | BFF API, LiveKit RN SDK |
-| `services/examiner-agent` | TS | joins the attempt's LiveKit room, runs the examiner loop | domain, ai, STT/TTS plugins, db (turn persistence) |
+| `services/examiner-agent` | TS | joins the attempt's LiveKit room, runs the examiner loop | domain, ai, STT/TTS plugins, db (turn persistence), audio-ml via `packages/contracts` (live recitation signals) |
 | `services/workflows` | TS | Inngest functions | domain, db, ai, audio-ml client, payments |
-| `services/audio-ml` | Python | `POST /features` (speech rate, articulation rate, pause ratio, fillers, STT confidence stats), `POST /recitation/signals` (adaptation gap, cross-attempt repetition, template similarity via pgvector), `POST /embeddings`, offline calibration fitting | Postgres (read), R2 (read audio) |
+| `services/audio-ml` | Python | `POST /features` (speech rate, articulation rate, pause ratio, fillers, STT confidence stats), `POST /recitation/signals` (adaptation gap, cross-attempt repetition, template similarity via pgvector), `POST /embeddings` (open multilingual model self-hosted in the service, ADR-0012), offline calibration fitting | Postgres (read), R2 (read audio) |
 | `packages/domain` | TS | entities, rules, use cases, ports | exam-specs only |
 | `packages/contracts` | TS | generated client from audio-ml OpenAPI | — |
 
@@ -78,39 +78,48 @@ Each port has a controllable fake in `packages/test-support/fakes` (Python fakes
 
 | Table | Key fields |
 |---|---|
-| `candidates` | id, phone_e164 (unique), display_name, country, target_exam, target_nclc, created_at, deleted_at |
+| `candidates` | id, phone_e164 (unique; deleted on account deletion), display_name, first_name (optional, shown on a verdict only if the candidate chooses), country (`CM`/`CI`), target_exam, target_nclc, created_at, deleted_at |
+| `candidate_skill_targets` | candidate_id, skill, target_nclc (absent row = `candidates.target_nclc`) |
+| `diagnostic_limits` | phone_hash (salted), last_completed_at, expires_at (kept 12 months after account deletion) |
 | `consents` | candidate_id, kind (`voice_recording`, `calibration_use`, `marketing`), text_version, granted_at, revoked_at |
 | `otp_challenges` | phone_e164, code_hash, channel, expires_at, attempts |
 | `attempts` | id, candidate_id, exam, skill, task_code, mode, status, spec_version, livekit_room, started_at, ended_at, paused_ms |
-| `turns` | attempt_id, seq, speaker, text, stt_confidence, started_ms, ended_ms, followup_type |
+| `turns` | attempt_id, seq, speaker, text, stt_confidence, started_ms, ended_ms, followup_type, constraint_introduced, targets_argument (metadata from the post-turn classifier) |
 | `submissions` | attempt_id, text, word_count |
 | `audio_features` | attempt_id, speech_rate, articulation_rate, pause_ratio, fillers_per_min, stt_conf_mean, extractor_version |
 | `answer_embeddings` | turn_id, candidate_id, embedding `vector(N)`, model |
 | `recitation_templates` | id, text, embedding `vector(N)`, source (`public_template` / `repeated_user_answer`), added_at |
-| `evaluations` | attempt_id, criteria jsonb, raw_score, nclc, nclc_min, nclc_max, confidence, recitation_score, flags, model_id, prompt_version, calibration_version, spec_version |
+| `evaluations` | attempt_id, criteria jsonb, raw_score, nclc, nclc_min, nclc_max, confidence, recitation_score, flags, model_id, prompt_version, calibration_version, calibration_provisional, spec_version |
 | `items`, `item_responses` | original comprehension items and answers |
 | `products`, `payments`, `entitlements` | see docs/08 |
 | `verdicts` | public slug, evaluation_id, card_key |
 | `verified_results` | candidate_id, exam, test_date, scores jsonb, document_key, status, consent_id |
 
 pgvector indexes (HNSW) on `answer_embeddings` and `recitation_templates`. Audio and documents live in R2; rows keep keys.
+All timestamps are stored in UTC; the UI displays them in the candidate's country zone (docs/01).
 
 ## Oral session flow
 
 ```
-1. Candidate taps "Commencer" → BFF: use case startOralAttempt (checks consent, entitlement, exam spec)
+1. Candidate taps "Commencer" → BFF: use case startOralAttempt (checks consent, entitlement, fair-use cap, exam spec)
 2. VoiceRooms.createExamRoom → LiveKit room + short-lived candidate token (≤ 15 min, room-scoped)
 3. Agent worker is dispatched to the room with attempt metadata
-4. Loop: candidate speaks → turn detection → STT final → RecitationSignals.live (fast path, ≤ 150 ms budget)
-         → ExaminerModel.nextTurn (Claude, streamed) → TTS streamed into the room
-         → turn persisted (resume-safe)
-5. Timer from exam spec; disconnections pause the timer (paused_ms); reconnect resumes the same room
+4. Loop: candidate speaks → turn detection → STT final → RecitationSignals.live (audio-ml, ≤ 150 ms budget)
+         → domain builds the turn instruction (recitation hint, closing flag, constraint allowed or not)
+         → ExaminerModel.nextTurn (Claude `AI_MODEL_EXAMINER`, plain French text streamed)
+         → stream guardrails (max length, French-only check, cut-off) → TTS streamed into the room
+         → turn persisted (resume-safe) → post-turn classifier (`AI_MODEL_FAST`, off the critical path)
+           stores followup_type / constraint_introduced / targets_argument
+5. Timers, task end and the closing moment are **domain code** driven by the exam spec; the model only phrases the
+   closing when told to. Disconnections pause the timer (paused_ms); reconnect resumes the same room
 6. End → LiveKit egress has stored audio in R2 → WorkflowEvents.emit("attempt/ended")
-7. Inngest grading workflow: features (audio-ml) → full recitation signals → Grader (Claude, n=3)
-   → domain applies calibration mapping + NCLC table → Evaluation → report → optional verdict card
+7. Inngest grading workflow: features (audio-ml) → full recitation signals → Grader (Claude `AI_MODEL_GRADER`, n=3)
+   → domain: median band per criterion → weighted mean → calibration mapping → NCLC table → Evaluation → report
+   → optional verdict card
 ```
-Latency budget at end of turn: turn detection ≤ 300 ms, STT final ≤ 250 ms, Claude first token ≤ 700 ms,
-TTS first audio ≤ 250 ms → **p50 ≤ 1.5 s**, p95 ≤ 2.5 s.
+Latency budget at end of turn: turn detection ≤ 300 ms, STT final ≤ 250 ms, live recitation signals ≤ 150 ms,
+Claude first text token ≤ 550 ms (plain text, no JSON to wait for), TTS first audio ≤ 250 ms after the first text
+chunk → **p50 ≤ 1.5 s**, p95 ≤ 2.5 s. The post-turn classifier is outside the budget.
 
 **Degraded mode "talkie-walkie":** if WebRTC cannot hold (measured RTT/packet loss above thresholds), the client
 records a turn locally (Opus) and uploads it; the same use cases process it turn by turn.
@@ -130,6 +139,24 @@ records a turn locally (Opus) and uploads it; the same use cases process it turn
   concurrent rooms.
 - Managed PostgreSQL with pgvector; Inngest Cloud; Cloudflare R2 + CDN; Sentry; Langfuse (cloud or self-hosted);
   PostHog (EU instance).
-- Environments: `local` (docker compose), `staging`, `production`; feature flags in PostHog.
+- Environments (`APP_ENV`): `local` (docker compose), `test`, `staging`, `production`; feature flags in PostHog.
+  `staging` follows the production rules (e.g. refuses unverified exam specs).
+- Purge workflows (Inngest, scheduled): voice retention, verified-result documents, account deletion (incl. Langfuse
+  traces by attempt id, docs/10).
+
+## Configuration (env or config files; never hard-coded)
+
+| Key | Default | Meaning |
+|---|---|---|
+| `AI_MODEL_EXAMINER` | — | live examiner turns |
+| `AI_MODEL_GRADER` | — | all grading (oral, writing, diagnostic productions) |
+| `AI_MODEL_FAST` | — | light tasks: recitation explanation, diagnostic summary, post-turn classification |
+| `RECITATION_LIVE_THRESHOLD` | 0.7 | live recitation score above which the next turn must be a detail follow-up |
+| `DIAG_MIN_SPEECH_S` | 30 | below this much speech, the diagnostic oral is « estimation impossible » |
+| `FAIR_USE_ORAL_PER_DAY` / `FAIR_USE_WRITING_PER_DAY` | 20 / 20 | pass fair-use caps (docs/08) |
+| `PAYMENT_RECONCILE_EVERY_MIN` / `PAYMENT_EXPIRE_AFTER_H` | 15 / 24 | reconciliation cadence and expiry (docs/08) |
+| `OTP_*` | see docs/10 | OTP expiry, attempts, lockout and request limits |
+
+No fallback chain between model ids.
 - Cost per attempt tracked (LiveKit minutes, STT seconds, TTS characters, tokens); alert if a 7-day pass user costs
   more than the target share of the price.

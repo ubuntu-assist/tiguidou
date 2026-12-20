@@ -47,7 +47,8 @@ Fonts are SIL OFL: self-host subsets (Latin + Latin-1 Supplement + œ, ’, « �
 
 ## Components (v1)
 Button (primary Rose profond, secondary Indigo outline, ghost), Card, ProgressRing (mint), NclcBadge (shows range +
-« Estimation non officielle »), SkillBars (CO/CE/EO/EE with the limiting skill highlighted), Timer, MicButton
+« Estimation non officielle »; states: normal, « Confiance : indicative » while provisional, « Estimation trop
+incertaine » when the range is wider than 1 level), SkillBars (CO/CE/EO/EE with the limiting skill highlighted), Timer, MicButton
 (states: idle, listening, examiner speaking, reconnecting), Waveform (the five "éclair" strokes animate with input level),
 TranscriptBubble, CorrectionMark (inline underline + popover), PaymentMethodRadio (names only, no operator logos unless
 licensed), Toast, Sheet (bottom sheet on mobile), EmptyState, NonAffiliationFooter, VerdictCard (1080×1080 and 1080×1920).

@@ -21,10 +21,11 @@ Fonctionnalité: Conformité et honnêteté des estimations
       Et elle voit la mention « Estimation non officielle »
       Et elle voit la confiance "moyenne"
 
-    Scénario: Une fourchette trop large est remplacée par un niveau approximatif
+    Scénario: Une fourchette trop large n'est pas affichée en chiffres
       Étant donné qu'une évaluation est estimée entre "NCLC 6" et "NCLC 9"
       Quand le rapport est généré
       Alors aucun niveau NCLC chiffré n'est affiché
+      Et le rapport indique « Estimation trop incertaine »
       Et le rapport propose de refaire la tâche pour affiner l'estimation
 
   Règle: Les promesses interdites ne sont jamais publiées
@@ -39,6 +40,15 @@ Fonctionnalité: Conformité et honnêteté des estimations
         | 100 % de réussite     |
         | partenaire officiel   |
         | vrais sujets de l'examen |
+
+    Plan du scénario: Les mentions obligatoires passent la vérification
+      Quand un texte destiné aux candidats contient "<mention>"
+      Alors la vérification de contenu l'accepte
+
+      Exemples:
+        | mention |
+        | Estimation non officielle |
+        | Tiguidou est un service indépendant de préparation. Non affilié à IRCC, France Éducation international ni à la CCI Paris Île-de-France. |
 
   Règle: Aucun enregistrement de voix sans consentement
 

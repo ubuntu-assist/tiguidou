@@ -8,6 +8,7 @@ Fonctionnalité: Diagnostic NCLC gratuit
   Contexte:
     Étant donné qu'Aïcha est connectée
     Et qu'elle vise "TCF_CANADA" avec l'objectif "NCLC 9"
+    Et que la durée minimale de parole du diagnostic oral est de 30 secondes
 
   Règle: Le diagnostic estime les quatre compétences
 

@@ -26,7 +26,7 @@ This file is loaded in every session. Keep it accurate; update it when a rule ch
 | UI, tokens, copy | `docs/09-DESIGN-SYSTEM.md`, `docs/12-CONTENT-GUIDELINES.md` |
 | Personal data, audio, secrets | `docs/10-SECURITY-PRIVACY.md` |
 | What to build next | `docs/11-ROADMAP.md` |
-| Why things are the way they are | `docs/adr/` (0001–0011) |
+| Why things are the way they are | `docs/adr/` (0001–0012) |
 
 ---
 
@@ -58,6 +58,7 @@ Subagents: `gherkin-author`, `bdd-reviewer`, `exam-expert`.
 | ML / audio language | Python 3.12, uv, FastAPI, ruff, pyright | 0007 |
 | Real-time voice | LiveKit (WebRTC) + LiveKit Agents worker (Node SDK by default, see ADR-0006 spike) | 0006 |
 | LLM | Claude via Anthropic SDK, model ids from env | 0003 |
+| Embeddings | open multilingual model self-hosted in `services/audio-ml` | 0012 |
 | STT / TTS | streaming vendors chosen by accent benchmark, as LiveKit Agents plugins behind ports | 0003 |
 | Domain | `packages/domain`: pure TypeScript, no I/O | 0001 |
 | Database | PostgreSQL + pgvector, Drizzle ORM | 0008 |
@@ -126,7 +127,9 @@ docs/                        product, domain, architecture, ADRs
 - **Exam rules are data** (`packages/exam-specs`), with source and verification date. Hard-coding them is a bug.
 - **The LLM never outputs the NCLC.** It rates criteria with evidence; deterministic domain code converts.
 - **Accent fairness.** Intelligibility is assessed, never the accent.
-- **Money** = integer + ISO currency (`XAF`, `XOF`). Phones in E.164.
+- **Money** = integer + ISO currency (`XAF`, `XOF`). Phones in E.164. Launch countries: CM (XAF, +237) and CI (XOF,
+  +225); the candidate's country sets currency and display time zone. Timestamps stored in UTC.
+- **Thresholds are configuration** (docs/03 § Configuration), stated in a `Contexte` step in scenarios.
 - **Voice is personal data**: consent before the first recording, retention limits, deletion on request. LiveKit
   recordings (egress) only to our R2 bucket with lifecycle rules.
 
@@ -138,7 +141,8 @@ docs/                        product, domain, architecture, ADRs
 - Use cases `(deps) => (input) => Result`; typed results, no throwing for expected failures.
 - Validate every boundary: Zod (TS), Pydantic (Py). TS calls Python only through `packages/contracts`.
 - Code identifiers in English; user-facing copy in French (tutoiement); Gherkin in French.
-- AI model ids from env (`AI_MODEL_EXAMINER`, `AI_MODEL_GRADER`, `AI_MODEL_FAST`). Prompts are files
+- AI model ids from env, no fallback chain: `AI_MODEL_EXAMINER` (live examiner turns), `AI_MODEL_GRADER` (all
+  grading), `AI_MODEL_FAST` (recitation explanation, diagnostic summary, turn metadata). Prompts are files
   `packages/ai/prompts/<id>.v<N>.md`; a change = new version + eval report.
 - Every LLM call is traced (Langfuse) with prompt id/version, model, tokens, latency — no phone numbers or names.
 - Workflow steps are idempotent; side effects only inside `step.run`.

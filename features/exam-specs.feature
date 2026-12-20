@@ -7,11 +7,16 @@ Fonctionnalité: Spécifications d'examen versionnées
 
   Règle: Une spécification non vérifiée ne peut pas servir en production
 
-    Scénario: Refus d'une table NCLC sans date de vérification en production
+    Plan du scénario: Refus d'une table NCLC sans date de vérification en production et en préproduction
       Étant donné une spécification "TCF_CANADA" version "2026-01" sans date de vérification
-      Et l'environnement "production"
+      Et l'environnement "<environnement>"
       Quand le système charge les spécifications d'examen
       Alors le chargement échoue avec le motif "spécification non vérifiée : TCF_CANADA 2026-01"
+
+      Exemples:
+        | environnement |
+        | production    |
+        | préproduction |
 
     Scénario: Une spécification non vérifiée reste utilisable en développement avec un avertissement
       Étant donné une spécification "TCF_CANADA" version "2026-01" sans date de vérification

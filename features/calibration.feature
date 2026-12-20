@@ -10,7 +10,7 @@ Fonctionnalité: Calibration des estimations
     Scénario: Une meilleure bande ne donne jamais une note plus basse
       Étant donné un jeu de calibration de 150 oraux notés par deux évaluateurs
       Quand la correspondance est ajustée
-      Alors la note estimée ne diminue jamais quand la somme des bandes augmente
+      Alors la note estimée ne diminue jamais quand la moyenne pondérée des bandes augmente
 
   Règle: La fourchette affichée couvre la réalité dans au moins 80 % des cas
 
@@ -22,6 +22,6 @@ Fonctionnalité: Calibration des estimations
   Règle: Une nouvelle correspondance est versionnée
 
     Scénario: Export d'une correspondance
-      Quand la correspondance pour "grader.oral.v1" et le modèle "examinateur" est ajustée
-      Alors un fichier de correspondance versionné est produit avec la taille du jeu, la date et les métriques
+      Quand la correspondance pour "grader.oral.v1" et le modèle "correcteur" est ajustée
+      Alors un fichier de correspondance versionné est produit avec la taille du jeu, la date, les poids des critères et les métriques
       Et l'ancienne version reste disponible

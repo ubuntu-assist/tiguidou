@@ -7,7 +7,8 @@
 ## Data we hold
 | Data | Sensitivity | Retention (default) |
 |---|---|---|
-| Phone number, display name, country | personal | while account active + 12 months |
+| Phone number, display name, first name, country | personal | while account active; **deleted on account deletion** |
+| Salted hash of the phone number | pseudonymous | 12 months after account deletion, only to enforce the free-diagnostic limit |
 | Voice recordings | personal, biometric-adjacent | **90 days**, or longer only with `calibration_use` consent (max 24 months) |
 | Transcripts, texts, evaluations | personal | while account active; pseudonymised for evals |
 | Official result documents | sensitive | document deleted 30 days after verification; extracted scores kept with consent |
@@ -16,8 +17,13 @@
 ## Consent (feature `conformite.feature`)
 - Before the first recording: clear screen « Ta voix sera enregistrée pour évaluer ton oral… » with retention period;
   explicit opt-in; recorded with text version.
-- Separate, optional consents: `calibration_use`, `marketing` (WhatsApp/SMS). Revocable in settings.
-- "Supprimer mon compte" in settings: deletes audio and documents within 7 days, anonymises the rest.
+- Separate, optional consents: `calibration_use`, `marketing` (WhatsApp/SMS). Revocable in settings
+  (feature `consentements.feature`).
+- Revoking `calibration_use`: the candidate's data is excluded from the **next** calibration refits; mappings already
+  fitted are aggregates and stay (TODO(verify) with the lawyer).
+- "Supprimer mon compte" in settings: deletes the phone number (only a salted hash is kept 12 months for the
+  free-diagnostic limit), deletes audio and documents within 7 days, purges the Langfuse traces of the candidate's
+  attempts (purge workflow by attempt id), anonymises the rest.
 
 ## Voice infrastructure and storage
 - LiveKit tokens: short-lived (≤ 15 min), scoped to one room, candidate can only publish audio.
@@ -26,17 +32,22 @@
 
 ## Observability and analytics
 - Langfuse traces: pseudonymous attempt ids; transcripts allowed (needed for evals) but subject to the same
-  retention and deletion as attempts; no phone numbers or names.
+  retention and deletion as attempts, enforced by an Inngest purge workflow that deletes traces by attempt id;
+  no phone numbers or names.
 - PostHog: no transcripts, no audio, no phone numbers; person profiles keyed by candidate id; EU instance.
 - Sentry: scrub request bodies on audio, OTP and payment routes.
 
 ## AI providers
-- Send the minimum: no phone numbers or names in prompts; attempt ids are pseudonymous.
+- Send the minimum: no phone numbers, names, country, city or accent metadata in prompts; attempt ids are pseudonymous.
+- Embeddings are computed by an open model self-hosted in audio-ml: answer text does not leave our infrastructure
+  for embeddings (ADR-0012).
 - Use provider options for zero/limited data retention where available; document each provider's data terms in its ADR.
 - Never use candidate data to train third-party models.
 
 ## Application security
-- OTP: 6 digits, hashed, 5-minute expiry, max 5 attempts, rate limit per phone and IP, SIM-swap aware copy.
+- OTP: 6 digits, hashed, 5-minute expiry. 5 wrong codes → code invalidated and a **15-minute lockout** for that
+  phone. Requests limited to **3 codes per phone per hour** and **10 per IP per hour**. SIM-swap aware copy.
+- Phone numbers normalised to E.164: CM +237 (9 digits), CI +225 (10 digits).
 - Sessions: httpOnly secure cookies, rotation on login, 30-day sliding expiry.
 - Webhooks: signature verification + status re-check; replay protection.
 - Object storage: private buckets, signed URLs (≤ 10 min), server-side encryption.

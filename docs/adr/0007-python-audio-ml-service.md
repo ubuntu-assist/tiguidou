@@ -15,6 +15,7 @@ numpy, scikit-learn, scipy) has no real TypeScript equivalent.
 - Contract: FastAPI's OpenAPI schema → `packages/contracts` generated TS client (`pnpm contracts:gen`); CI fails if
   the generated client is out of date.
 - Evals (`evals/`) are Python and share code with the service.
+- Embeddings are computed in this service with a self-hosted open model (ADR-0012).
 
 ## Consequences
 - Two languages in the repo; CLAUDE.md documents both toolchains.

@@ -12,15 +12,16 @@ Fonctionnalité: Examinateur oral IA — TCF Canada
   Règle: La durée de chaque tâche suit la spécification d'examen
 
     Scénario: Fin de tâche au temps imparti
-      Étant donné que la spécification indique 330 secondes pour "TCF EO tâche 2"
+      Étant donné que la spécification de test indique pour "TCF EO tâche 2" 120 secondes de préparation puis 210 secondes d'échange
       Quand Aïcha parle avec l'examinateur jusqu'à la fin du temps
       Alors l'examinateur conclut poliment
-      Et la tâche se termine à 330 secondes
+      Et l'échange se termine après 210 secondes
       Et son oral est envoyé à l'évaluation
 
     Scénario: Temps de préparation de la tâche 2
+      Étant donné que la spécification de test indique pour "TCF EO tâche 2" 120 secondes de préparation puis 210 secondes d'échange
       Quand Aïcha démarre "TCF EO tâche 2"
-      Alors elle dispose du temps de préparation indiqué par la spécification avant le début de l'échange
+      Alors elle dispose de 120 secondes de préparation avant le début de l'échange
 
   Règle: L'examinateur relance à partir de ce que dit le candidat
 
@@ -77,7 +78,10 @@ Fonctionnalité: Examinateur oral IA — TCF Canada
       Alors l'évaluation est marquée "qualité audio faible"
       Et on lui conseille de refaire la tâche dans un endroit calme
 
-    Scénario: L'accent n'est pas un critère
-      Étant donné deux candidats aux réponses identiques et également intelligibles, l'un de Douala et l'autre de Paris
-      Quand leurs oraux sont évalués
-      Alors ils obtiennent la même estimation
+  Règle: L'évaluation ignore l'origine et l'accent du candidat
+
+    Scénario: Le correcteur ne connaît pas l'origine du candidat
+      Étant donné qu'Aïcha vit à Douala au Cameroun
+      Et qu'elle a terminé "TCF EO tâche 3"
+      Quand son oral est envoyé à l'évaluation
+      Alors les informations transmises au correcteur ne contiennent ni son pays, ni sa ville, ni aucune indication sur son accent

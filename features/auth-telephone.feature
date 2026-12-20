@@ -14,6 +14,11 @@ Fonctionnalité: Connexion par numéro de téléphone
       Quand Aïcha saisit son numéro
       Alors le numéro enregistré est "+237677123456"
 
+    Scénario: Normalisation d'un numéro ivoirien
+      Étant donné que Koffi a le numéro "07 08 12 34 56" en Côte d'Ivoire
+      Quand Koffi saisit son numéro
+      Alors le numéro enregistré est "+2250708123456"
+
   Règle: Un code à usage unique confirme le numéro
 
     @ui

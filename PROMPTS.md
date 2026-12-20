@@ -22,7 +22,7 @@ Do not write code yet.
 Create the monorepo described in docs/03-ARCHITECTURE.md and CLAUDE.md §5, following ADR-0001 and ADR-0007:
 - pnpm workspaces + Turborepo, Node 22, TypeScript strict, ESLint (import boundary: packages/domain imports nothing
   but exam-specs types), Prettier, Vitest. Empty apps/web, services/examiner-agent, services/workflows and every
-  package with a package.json and one placeholder test. Do NOT create apps/mobile yet (milestone M8).
+  package with a package.json and one placeholder test. Do NOT create apps/mobile yet (milestone M9).
 - services/audio-ml: Python 3.12 with uv, FastAPI hello endpoint, Pydantic, ruff, pyright, pytest. Turbo tasks wrap
   the uv commands so `pnpm lint`, `pnpm typecheck` and `pnpm test:unit` cover Python too.
 - docker-compose.yml: postgres with pgvector, livekit-server (dev mode), inngest dev server, minio (R2 stand-in).
@@ -89,9 +89,9 @@ For each feature in the roadmap order (docs/11):
 The command makes Claude: read the feature, propose missing scenarios, implement scenario by scenario with
 red-green-refactor, and stop for your approval when a scenario is ambiguous.
 
-Order (docs/11): `auth-telephone` → `diagnostic` → `correction-ecrite` → M4 spike → `examinateur-oral-tcf` +
-`analyse-audio` → `anti-recitation` → `paiement-pass` → Android app → `partage-verdict` → `resultats-verifies` +
-`calibration`.
+Order (docs/11): `auth-telephone` → `diagnostic` + `diagnostic-comprehension` + `progression` → `correction-ecrite`
+→ M4 spike → `examinateur-oral-tcf` + `analyse-audio` + `consentements` → `anti-recitation` → `paiement-pass` +
+`recus` → `partage-verdict` (end of MVP) → Android app → `resultats-verifies` + `calibration`.
 
 ### M4 — Voice spike and benchmarks (before the oral examiner)
 ```
@@ -103,9 +103,11 @@ Read ADR-0003 and ADR-0006.
    Compare turn-detection quality, interruption handling, available plugins, latency p50/p95 under the
    network-impairment profile from docs/03. Report and recommend; I decide and you update ADR-0006.
 3) Measure latency from a VPS in Douala/Abidjan (or a phone on 4G) to the candidate hosting regions; report.
+4) ADR-0012: benchmark 2–3 open multilingual embedding models in audio-ml (p50/p95 latency on a 60-second answer,
+   live recitation path ≤ 150 ms end to end); report and recommend.
 ```
 
-### M8 — Android app
+### M9 — Android app (v1.x)
 ```
 Read ADR-0010. Create apps/mobile with Expo (TypeScript), NativeWind theme from packages/ui tokens, the versioned BFF
 API client, phone sign-in, oral session with the LiveKit React Native SDK, offline practice packs (SQLite) and push

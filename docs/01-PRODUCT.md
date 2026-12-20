@@ -31,7 +31,11 @@ Tagline: « Vise NCLC 10. Le reste, c'est tiguidou. »
 
 ## MVP scope (v1)
 In:
-- Free diagnostic (CE + CO short sets, one written task, one short oral task) → NCLC estimate per skill with range
+- Free diagnostic → NCLC estimate per skill with range. Order: **CE → CO → EE → EO** (oral last).
+  - CE and CO: original items in two stages (8 items, then 8 harder or easier items), see
+    `features/diagnostic-comprehension.feature`
+  - EE: one short written task
+  - EO: one short oral task (task code `DIAG_EO`, voice consent required, graded by `grader.oral`)
 - TCF Canada oral, tasks 1–3, with the AI examiner; full feedback report
 - TCF Canada written, tasks 1–3, calibrated correction
 - Passes via Mobile Money aggregator; entitlements
@@ -39,14 +43,24 @@ In:
 - Verdict share card + WhatsApp share link
 - Progress dashboard per skill
 
-Next (v1.x): TEF Canada sections, comprehension practice packs (CE/CO) with original items, verified results upload,
-public calibration report, coach/partner-centre accounts.
+Next (v1.x): Android app (Expo) for daily practice and low-connectivity use (ADR-0010, roadmap M9), TEF Canada
+sections, comprehension practice packs (CE/CO) with original items, verified results upload, public calibration
+report, coach/partner-centre accounts.
 
-Out (for now): native apps (PWA first), other exams (TCF tout public, DELF), English tests, live human tutoring
-marketplace, visa or immigration advice (never: we are not immigration consultants).
+Out (for now): iOS app, other exams (TCF tout public, DELF), English tests, live human tutoring marketplace, visa or
+immigration advice (never: we are not immigration consultants).
+
+## Countries at launch
+| Country | Currency | Phone | Time zone |
+|---|---|---|---|
+| Cameroon (CM) | XAF | +237, 9 digits | Africa/Douala |
+| Côte d'Ivoire (CI) | XOF | +225, 10 digits | Africa/Abidjan |
+
+The candidate's country sets the currency, the phone normalisation and the display time zone. Times are stored in UTC.
 
 ## Pricing hypotheses (to validate)
-- Diagnostic: free (lead magnet), limited to one complete run per phone number per 30 days.
+- Free tier = **the diagnostic only** (it already includes a short oral). Limited to one complete run per phone
+  number per 30 days (enforced after account deletion through a salted phone hash, docs/10).
 - **Pass 7 jours: 2 500 FCFA** (from the research). Other passes (e.g. 30 days) to define after the first cohorts.
 - Prices are configuration, not code.
 
@@ -57,7 +71,7 @@ marketplace, visa or immigration advice (never: we are not immigration consultan
 | Diagnostic → paid pass | ≥ 6 % |
 | Oral sessions per paying user per week | ≥ 3 |
 | Share-card shares per completed diagnostic | ≥ 0.3 |
-| Estimate accuracy (within ±1 NCLC vs official result) | ≥ 85 %, measured on verified results |
+| Official NCLC inside the displayed range (« dans la fourchette », docs/07 metric b) | ≥ 85 %, measured on verified results |
 | p50 examiner response latency at end of turn | ≤ 1.5 s |
 
 ## Channels

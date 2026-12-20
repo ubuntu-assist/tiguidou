@@ -8,7 +8,8 @@ Exam formats and IRCC conversion tables change over time; errors there make ever
 
 ## Decision
 `packages/exam-specs/*.yaml` hold durations, task definitions, word ranges, score scales and NCLC tables, each with
-`version`, `source` URL and `verified_on`. A Zod schema validates them at load; production refuses unverified specs.
+`version`, `source` URL and `verified_on`. A Zod schema validates them at load; production and staging refuse
+unverified specs. The CEFR ↔ NCLC mapping used by the comprehension diagnostic follows the same rules.
 Every Evaluation stores the spec version it used.
 
 ## Consequences
