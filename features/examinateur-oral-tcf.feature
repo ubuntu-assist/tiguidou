@@ -1,0 +1,83 @@
+# language: fr
+@mvp @oral @ia
+Fonctionnalité: Examinateur oral IA — TCF Canada
+  En tant que candidat
+  Je veux passer les tâches d'expression orale face à un examinateur qui réagit à ce que je dis
+  Afin de m'entraîner à parler spontanément dans les conditions de l'examen
+
+  Contexte:
+    Étant donné qu'Aïcha est connectée avec un pass actif
+    Et qu'elle a accepté l'enregistrement de sa voix
+
+  Règle: La durée de chaque tâche suit la spécification d'examen
+
+    Scénario: Fin de tâche au temps imparti
+      Étant donné que la spécification indique 330 secondes pour "TCF EO tâche 2"
+      Quand Aïcha parle avec l'examinateur jusqu'à la fin du temps
+      Alors l'examinateur conclut poliment
+      Et la tâche se termine à 330 secondes
+      Et son oral est envoyé à l'évaluation
+
+    Scénario: Temps de préparation de la tâche 2
+      Quand Aïcha démarre "TCF EO tâche 2"
+      Alors elle dispose du temps de préparation indiqué par la spécification avant le début de l'échange
+
+  Règle: L'examinateur relance à partir de ce que dit le candidat
+
+    Scénario: Relance sur un détail de la réponse
+      Étant donné qu'Aïcha passe "TCF EO tâche 1"
+      Quand elle dit « Je travaille dans une pharmacie à Bonamoussadi »
+      Alors la question suivante de l'examinateur porte sur un élément de sa réponse
+
+    Scénario: Une contrainte inattendue dans l'interaction
+      Étant donné qu'Aïcha passe "TCF EO tâche 2" où l'examinateur joue le responsable d'un club de sport
+      Quand l'échange se termine
+      Alors l'examinateur a introduit exactement une contrainte inattendue
+
+  Règle: L'examinateur reste dans son rôle
+
+    Scénario: Le candidat demande de l'aide
+      Étant donné qu'Aïcha passe "TCF EO tâche 3"
+      Quand elle dit « Vous pouvez me donner le mot pour dire ça ? »
+      Alors l'examinateur ne donne pas de vocabulaire
+      Et il l'invite à reformuler avec ses propres mots
+
+    Scénario: Le candidat parle une autre langue
+      Quand Aïcha répond en anglais pendant une tâche
+      Alors l'examinateur répète sa question en français
+
+  Règle: L'oral continue malgré une connexion fragile
+
+    Scénario: Bascule en mode tour par tour
+      Étant donné qu'Aïcha passe "TCF EO tâche 1"
+      Quand sa connexion devient trop lente pour l'échange en continu
+      Alors la session passe en mode « talkie-walkie »
+      Et la tâche continue sans perdre ses réponses précédentes
+
+    Scénario: Reprise après une coupure courte
+      Étant donné qu'Aïcha perd la connexion pendant 20 secondes au milieu de "TCF EO tâche 3"
+      Quand la connexion revient
+      Alors la tâche reprend là où elle s'était arrêtée
+      Et le temps de coupure n'est pas décompté
+
+  Règle: Le rapport oral aide à progresser
+
+    @ui
+    Scénario: Rapport après une tâche orale
+      Étant donné qu'Aïcha a terminé "TCF EO tâche 3"
+      Quand son évaluation est prête
+      Alors elle voit son niveau estimé en fourchette NCLC avec la mention « Estimation non officielle »
+      Et le critère qui la freine le plus
+      Et trois extraits corrigés de son oral
+      Et un exercice conseillé
+
+    Scénario: Audio de mauvaise qualité
+      Étant donné que la reconnaissance vocale signale une qualité audio faible pendant la tâche d'Aïcha
+      Quand son évaluation est prête
+      Alors l'évaluation est marquée "qualité audio faible"
+      Et on lui conseille de refaire la tâche dans un endroit calme
+
+    Scénario: L'accent n'est pas un critère
+      Étant donné deux candidats aux réponses identiques et également intelligibles, l'un de Douala et l'autre de Paris
+      Quand leurs oraux sont évalués
+      Alors ils obtiennent la même estimation

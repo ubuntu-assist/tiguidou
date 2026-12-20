@@ -1,0 +1,107 @@
+# 04 — BDD workflow
+
+## The loop (double loop, outside-in)
+
+```
+Discovery (human + Claude)          Formulation                 Automation
+  example mapping on a story  ──►  Gherkin scenarios  ──►  RED → GREEN → REFACTOR, one scenario at a time
+                                    (approved by PO)            inner loop: unit tests for domain code
+```
+
+1. **Discovery.** For a story, list rules and concrete examples (example mapping: rules = blue cards,
+   examples = green, questions = red). Unanswered questions block the story.
+2. **Formulation.** Write scenarios in `features/<area>.feature` (French Gherkin). The product owner approves them.
+3. **Automation**, for each scenario:
+   - Tag it `@wip`, run `pnpm test:bdd -- --tags @wip`: it must fail on a missing step or a business assertion,
+     not on a crash or typo.
+   - Implement step definitions (thin: they call use cases or the API, never contain business logic).
+   - Go inside: write a failing Vitest test for the domain rule, make it pass, repeat.
+   - Scenario green → refactor → remove `@wip` → run the whole suite → commit.
+
+## Acceptance test levels
+
+| Level | Tool | Runs against | Tag | Use for |
+|---|---|---|---|---|
+| Domain/API (TS) | `@cucumber/cucumber` | use cases, BFF handlers, workflow functions + fakes | default | business rules, money, entitlements, scoring, examiner loop logic |
+| Python service | `pytest-bdd` | audio-ml functions/endpoints with fixtures (short reference audio clips, fake DB) | `@py` | audio features, recitation signals, calibration fitting |
+| UI web | `playwright-bdd` | running web app with fake adapters | `@ui` | critical journeys only |
+| UI mobile | Maestro flows (later, M8) | Expo dev build with fakes | `@mobile` | oral session and offline packs on Android |
+
+One scenario is bound in **one** language (`@py` → Python, otherwise TypeScript); `@ui`/`@mobile` scenarios
+additionally get browser/device bindings. The TypeScript Cucumber profile excludes `@py`; pytest-bdd only collects `@py`.
+
+### pytest-bdd setup
+- Version ≥ 8, which uses the official Gherkin parser, so `# language: fr` works — verify in Phase 0 with a dry run.
+  Fallback if a French keyword is not supported: run `@py` scenarios with `behave` (supports `# language: fr`).
+- Steps in `services/audio-ml/tests/steps/`; scenarios loaded with `scenarios("../../../features/<file>.feature")`
+  filtered on `@py`.
+- Fixtures: `tests/fixtures/audio/*.opus` — short clips **recorded by the team with consent**, with a manifest of
+  expected measurements (e.g. speech rate measured by hand).
+- Same rules as TS: thin steps calling service functions; logic unit-tested with pytest.
+
+### Agent and workflow testing
+- The examiner loop is a domain use case (`runExaminerTurn`) tested with Cucumber + fakes; the LiveKit agent is a thin
+  adapter around it with a few `@contract` tests against a local `livekit-server`.
+- Inngest functions are tested by invoking their handlers with a fake `step` that records steps (idempotency checks).
+
+## Gherkin conventions
+
+- Language header `# language: fr`. Keywords: `Fonctionnalité`, `Contexte`, `Règle`, `Scénario`,
+  `Plan du scénario`, `Exemples`, `Étant donné que`, `Quand`, `Alors`, `Et`, `Mais`.
+- One `Fonctionnalité` per file, with a user-story header:
+  ```
+  Fonctionnalité: Diagnostic NCLC gratuit
+    En tant que candidat au TCF Canada
+    Je veux connaître mon niveau réel
+    Afin de ne pas payer l'examen trop tôt
+  ```
+- Group with `Règle:` (one business rule each); 1–6 scenarios per rule.
+- **Declarative steps**: describe intent and outcome, not clicks. ✅ `Quand je termine le diagnostic`
+  ❌ `Quand je clique sur "Terminer"`.
+- Each scenario tests one behaviour; ≤ 8 steps; no `Et` chains of 5 conditions.
+- Concrete examples with real values (`2 500 FCFA`, `NCLC 8–9`), not "valid data".
+- Use `Plan du scénario` for tables of examples (e.g. score → NCLC).
+- No technical words in steps (no "API", "base de données", "JSON", "200").
+- Persona names: Aïcha (Douala, MTN MoMo), Koffi (Abidjan, Orange Money / Wave).
+
+## Tags
+
+| Tag | Meaning |
+|---|---|
+| `@mvp` `@v1.x` | release scope |
+| `@diagnostic` `@oral` `@ecrit` `@paiement` `@auth` `@partage` `@conformite` `@calibration` | area |
+| `@ui` | also run as a browser scenario |
+| `@py` | bound in Python (pytest-bdd), audio-ml service |
+| `@mobile` | also run on the Android app (Maestro), from M8 |
+| `@wip` | in progress, excluded from CI |
+| `@contract` | hits a real provider sandbox; never in default CI |
+| `@slow` | > 5 s; nightly |
+| `@ia` | depends on AI behaviour; runs with fakes in CI, with real models in `pnpm eval` |
+
+## Step definitions
+
+- Location: `packages/test-support/steps/<area>.steps.ts`; shared World in `packages/test-support/world.ts`.
+- The World holds: clock (`FakeClock`, fixed to `2027-03-01T09:00:00+01:00` unless a step sets it), fakes,
+  repositories, current candidate, last result.
+- Parameter types: `{montant}` → `Money` ("2 500 FCFA"), `{nclc}` → `NclcLevel` ("NCLC 9"), `{plage}` → `NclcRange`,
+  `{durée}` ("7 jours"), `{téléphone}` (E.164 or local Cameroonian format).
+- Steps must be **reusable and unambiguous**; run `pnpm test:bdd -- --dry-run` to find undefined/ambiguous steps.
+- Never assert on CSS or copy that may change, except legally required copy (non-affiliation, estimation labels)
+  which is asserted exactly.
+
+## AI behaviour in scenarios
+AI outputs are non-deterministic. In BDD:
+- Fakes return scripted outputs; scenarios verify **what the product does with them** (e.g. a recitation signal above
+  threshold triggers a spontaneous follow-up and appears in feedback).
+- The **quality** of real model outputs is verified by evals (docs/07), not by Cucumber.
+
+## Definition of Ready (a story can enter automation when)
+- Rules and examples exist; open questions answered
+- Scenarios approved by the PO
+- Exam facts involved are verified in `exam-specs`
+- UX copy available (or explicitly delegated to Claude with the content guidelines)
+
+## CI pipeline
+`lint (eslint, ruff) → typecheck (tsc, pyright) → contracts:gen check (no diff) → unit (vitest, pytest)
+→ bdd (cucumber, pytest-bdd) → e2e @ui → build`. Nightly: `@slow`, evals on the golden set, contract tests against
+sandboxes (LiveKit, STT/TTS, aggregator), network-impairment voice test.

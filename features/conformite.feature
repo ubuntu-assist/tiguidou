@@ -1,0 +1,61 @@
+# language: fr
+@mvp @conformite
+Fonctionnalité: Conformité et honnêteté des estimations
+  En tant que candidat
+  Je veux savoir clairement que Tiguidou est indépendant et que les niveaux sont des estimations
+  Afin de ne pas être induit en erreur
+
+  Règle: La mention de non-affiliation figure sur toutes les pages publiques
+
+    @ui
+    Scénario: Mention de non-affiliation en pied de page
+      Quand j'ouvre la page d'accueil
+      Alors je vois exactement « Tiguidou est un service indépendant de préparation. Non affilié à IRCC, France Éducation international ni à la CCI Paris Île-de-France. »
+
+  Règle: Tout niveau affiché est présenté comme une estimation
+
+    Scénario: Un niveau s'affiche avec la mention et la fourchette
+      Étant donné qu'Aïcha a une évaluation d'expression orale estimée à "NCLC 8–9" avec une confiance "moyenne"
+      Quand elle consulte son rapport
+      Alors elle voit le niveau "NCLC 8–9"
+      Et elle voit la mention « Estimation non officielle »
+      Et elle voit la confiance "moyenne"
+
+    Scénario: Une fourchette trop large est remplacée par un niveau approximatif
+      Étant donné qu'une évaluation est estimée entre "NCLC 6" et "NCLC 9"
+      Quand le rapport est généré
+      Alors aucun niveau NCLC chiffré n'est affiché
+      Et le rapport propose de refaire la tâche pour affiner l'estimation
+
+  Règle: Les promesses interdites ne sont jamais publiées
+
+    Plan du scénario: Rejet des formulations interdites dans les textes publiés
+      Quand un texte destiné aux candidats contient "<expression>"
+      Alors la vérification de contenu le rejette
+
+      Exemples:
+        | expression            |
+        | résultat garanti      |
+        | 100 % de réussite     |
+        | partenaire officiel   |
+        | vrais sujets de l'examen |
+
+  Règle: Aucun enregistrement de voix sans consentement
+
+    Scénario: Demande de consentement avant le premier enregistrement
+      Étant donné qu'Aïcha n'a jamais donné son consentement à l'enregistrement de sa voix
+      Quand elle démarre sa première tâche orale
+      Alors le texte de consentement lui est présenté avec la durée de conservation de "90 jours"
+      Et aucun enregistrement ne commence avant son accord
+
+    Scénario: Refus du consentement
+      Étant donné qu'Aïcha refuse l'enregistrement de sa voix
+      Quand elle essaie de démarrer une tâche orale
+      Alors la tâche ne démarre pas
+      Et on lui propose les exercices d'expression écrite et de compréhension
+
+    Scénario: Suppression du compte
+      Étant donné qu'Aïcha a 3 enregistrements de voix
+      Quand elle demande la suppression de son compte
+      Alors ses enregistrements sont supprimés au plus tard 7 jours après
+      Et ses évaluations sont anonymisées
