@@ -94,7 +94,8 @@ pnpm db:migrate
 If a command does not exist yet, create it as part of the current task and list it here. Commands not implemented
 yet are stubs (`scripts/stub.mjs`): they print `[stub] … nothing was run` and exit 0. Today: `test:bdd`,
 `test:bdd:py`, `test:e2e`, `test:contract`, `eval`, `contracts:gen`, `db:migrate`. `pnpm format` runs Prettier.
-Versions are pinned exactly (package.json, pyproject.toml, docker-compose.yml, CI actions); TypeScript stays on 6.0.x
+Versions are pinned exactly (package.json, pyproject.toml, docker-compose.yml; CI actions by full commit SHA
+with the version as a comment); TypeScript stays on 6.0.x
 until typescript-eslint supports 7.
 
 ## 5. Repository layout
