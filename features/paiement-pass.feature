@@ -39,6 +39,9 @@ Fonctionnalité: Pass payés par Mobile Money
 
   Règle: Les notifications de paiement sont fiables
 
+    Contexte:
+      Étant donné que la vérification automatique interroge l'agrégateur toutes les 15 minutes pendant 24 heures
+
     Scénario: Notification reçue deux fois
       Étant donné qu'Aïcha a payé le "Pass 7 jours"
       Quand l'agrégateur envoie deux fois la même confirmation

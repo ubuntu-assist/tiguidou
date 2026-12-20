@@ -32,8 +32,8 @@ Tagline: « Vise NCLC 10. Le reste, c'est tiguidou. »
 ## MVP scope (v1)
 In:
 - Free diagnostic → NCLC estimate per skill with range. Order: **CE → CO → EE → EO** (oral last).
-  - CE and CO: original items in two stages (8 items, then 8 harder or easier items), see
-    `features/diagnostic-comprehension.feature`
+  - CE and CO: original items in two stages: 8 items at B2, then 8 items at C1, B2 or B1 depending on the
+    first-stage score (docs/02), see `features/diagnostic-comprehension.feature`
   - EE: one short written task
   - EO: one short oral task (task code `DIAG_EO`, voice consent required, graded by `grader.oral`)
 - TCF Canada oral, tasks 1–3, with the AI examiner; full feedback report
@@ -41,7 +41,8 @@ In:
 - Passes via Mobile Money aggregator; entitlements
 - Phone-number sign-in (OTP), French UI
 - Verdict share card + WhatsApp share link
-- Progress dashboard per skill
+- Optional consents, retention purges and receipts (`consentements.feature`, `recus.feature`)
+- Progress dashboard per skill (`features/progression.feature`)
 
 Next (v1.x): Android app (Expo) for daily practice and low-connectivity use (ADR-0010, roadmap M9), TEF Canada
 sections, comprehension practice packs (CE/CO) with original items, verified results upload, public calibration

@@ -31,7 +31,7 @@ No fallback chain between model ids.
 |---|---|
 | Timers (preparation, exchange), pauses on disconnection, end of task | domain, from the exam spec |
 | When to close | domain: it sets `closing` in the turn instruction; the model only phrases the closing |
-| Whether a T2 unexpected constraint is still allowed | domain: tracks `constraint_introduced` from turn metadata, tells the model `constraint_allowed: true/false` |
+| The T2 unexpected constraint | domain: tracks `constraint_introduced` from turn metadata. Exactly one per task: allowed until one is introduced; **required** in the next turn if none by `EXAMINER_CONSTRAINT_REQUIRED_AT` (50 %) of the exchange time; never a second |
 | Whether the next turn must be a detail follow-up | domain: live recitation score vs `RECITATION_LIVE_THRESHOLD` |
 | What to say | model (`AI_MODEL_EXAMINER`) |
 | Turn metadata (followup_type, constraint_introduced, targets_argument) | post-turn classifier (`AI_MODEL_FAST`) |
@@ -50,7 +50,8 @@ half the time. Never helps with vocabulary. Closes when the domain says so.
 
 **Tâche 2 — interaction.** Examiner plays the role described in the prompt (e.g. a club manager). Answers only what is
 asked, gives realistic but incomplete information so the candidate must ask further questions. Introduces **one
-unexpected constraint** per session (e.g. « le samedi, c'est complet »), only while the domain allows it.
+unexpected constraint** per task (e.g. « le samedi, c'est complet »): the domain allows it, requires it at 50 % of
+the exchange time if it hasn't come yet, and forbids a second one.
 Does not lead the conversation.
 
 **Tâche 3 — point de vue.** Examiner reads the question, lets the candidate speak, then challenges with 1–3

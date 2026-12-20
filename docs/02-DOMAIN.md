@@ -17,6 +17,7 @@
 | Tâche (TCF) / Section (TEF) | `Task` | A part of a productive test, e.g. TCF EO tâche 2 |
 | Consigne | `Prompt` (domain) | The task statement shown/said to the candidate |
 | Examinateur IA | `Examiner` | The AI agent running an oral task |
+| Correcteur | `Grader` | The AI grading a written or oral production (criteria only, never the NCLC) |
 | Relance | `FollowUp` | An examiner question not predictable from the prompt; core of anti-recitation |
 | Récitation | `Recitation` | Delivery of a memorised, non-adapted answer |
 | Passation | `Attempt` | One run of a task or a full test by a candidate |
@@ -102,6 +103,13 @@ levels:
   B2: { nclc_min: TODO, nclc_max: TODO }   # TODO(verify) every row
 ```
 It is **not** used to display levels: displayed levels are always NCLC (or « Estimation trop incertaine »).
+
+## Comprehension diagnostic rules (values are configuration, docs/03)
+- Stage 1: 8 reviewed items at **B2**. Routing to stage 2 (8 items): ≥ 6/8 → **C1**; 4–5/8 → **B2**; ≤ 3/8 → **B1**.
+- Estimate = the highest CEFR level with **≥ 70 %** correct over all items of that level, **and** every lower level
+  that was tested also ≥ 70 %; then converted with the CEFR ↔ NCLC mapping.
+- No level reaches 70 %: « En dessous de NCLC {n} », where n = the lower bound of the NCLC range of the lowest tested
+  level, plus a suggested starting exercise.
 - Express Entry: points depend on the NCLC of **each** of the four skills; the weakest skill often limits the result.
   Tiguidou always shows the four levels separately and highlights the limiting one.
 
@@ -130,9 +138,16 @@ Writing therefore has **5 criteria**, TCF oral tâche 2 has 7, tâches 1 and 3 h
   « Estimation trop incertaine » and offers to redo the task. No CEFR band is ever displayed.
 - While the calibration mapping is **provisional** (v0, docs/07): the range always spans 2 levels, confidence is
   « indicative », and the report says the estimate is being calibrated.
-- Limiting skill (deterministic): the skill with the lowest range, compared by lower bound, then by upper bound;
-  ties broken in the order EO, EE, CO, CE. The suggested exercise comes from a config table (skill × level → task code).
+- Limiting skill (deterministic), chosen **among skills with a valid estimate**: the lowest range, compared by lower
+  bound, then by upper bound; ties broken in the order EO, EE, CO, CE. The suggested exercise comes from a config
+  table keyed on the limiting skill and the **lower bound** of its range (skill × NCLC → task code).
+- Skills whose estimate is « Estimation trop incertaine » are listed first as « À préciser », with an offer to redo
+  the task; they are never the limiting skill.
+- A skill with no estimate shows « Pas encore d'estimation » and offers that skill's part of the diagnostic; if the
+  free diagnostic was used in the last 30 days, it offers that skill's practice task instead (with the pass offer if
+  the candidate has no active pass).
 - Target reached = lower bound of the range ≥ the skill's target (NCLC 8–9 with target 9 = not reached).
+  « Estimation trop incertaine » counts as not reached.
 - A candidate can only start a paid task with an active Entitlement covering it at start time; a task in progress
   can finish even if the pass expires during it.
 - A diagnostic result is never presented as an official result.

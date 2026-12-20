@@ -101,7 +101,7 @@ Read ADR-0003 and ADR-0006.
    final latency and cost per minute; and TTS first-audio latency and cost. Markdown report; don't pick a vendor.
 2) Spike TCF tâche 1 as a LiveKit agent twice: Agents for Node (reusing packages/domain) and Agents for Python.
    Compare turn-detection quality, interruption handling, available plugins, latency p50/p95 under the
-   network-impairment profile from docs/03. Report and recommend; I decide and you update ADR-0006.
+   network-impairment profile from docs/03, including Claude's first text token against the 550 ms budget. Report and recommend; I decide and you update ADR-0006.
 3) Measure latency from a VPS in Douala/Abidjan (or a phone on 4G) to the candidate hosting regions; report.
 4) ADR-0012: benchmark 2–3 open multilingual embedding models in audio-ml (p50/p95 latency on a 60-second answer,
    live recitation path ≤ 150 ms end to end); report and recommend.

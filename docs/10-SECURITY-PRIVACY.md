@@ -12,18 +12,21 @@
 | Voice recordings | personal, biometric-adjacent | **90 days**, or longer only with `calibration_use` consent (max 24 months) |
 | Transcripts, texts, evaluations | personal | while account active; pseudonymised for evals |
 | Official result documents | sensitive | document deleted 30 days after verification; extracted scores kept with consent |
-| Payment records | financial/legal | as required by accounting law (TODO(verify) duration) |
+| Payment records | financial/legal | as required by accounting law (TODO(verify) duration); pseudonymised on account deletion, visible only to accounting |
 
 ## Consent (feature `conformite.feature`)
 - Before the first recording: clear screen « Ta voix sera enregistrée pour évaluer ton oral… » with retention period;
   explicit opt-in; recorded with text version.
-- Separate, optional consents: `calibration_use`, `marketing` (WhatsApp/SMS). Revocable in settings
-  (feature `consentements.feature`).
+- Separate, optional consents: `calibration_use`, `marketing` (WhatsApp/SMS), **off by default** (explicit opt-in).
+  Revocable in settings (feature `consentements.feature`). Service messages (OTP, pass activation) do not need
+  `marketing`.
+- After revoking `calibration_use`, recordings older than 90 days are deleted at the next purge.
 - Revoking `calibration_use`: the candidate's data is excluded from the **next** calibration refits; mappings already
   fitted are aggregates and stay (TODO(verify) with the lawyer).
-- "Supprimer mon compte" in settings: deletes the phone number (only a salted hash is kept 12 months for the
-  free-diagnostic limit), deletes audio and documents within 7 days, purges the Langfuse traces of the candidate's
-  attempts (purge workflow by attempt id), anonymises the rest.
+- "Supprimer mon compte" in settings: deletes the phone number **within 24 h** (only a salted hash is kept 12 months
+  for the free-diagnostic limit), deletes audio and documents within 7 days, purges the Langfuse traces of the
+  candidate's attempts **within 7 days** (purge workflow by attempt id), pseudonymises payment records, anonymises
+  the rest.
 
 ## Voice infrastructure and storage
 - LiveKit tokens: short-lived (≤ 15 min), scoped to one room, candidate can only publish audio.

@@ -42,8 +42,11 @@ candidate chooses PASS_7J
 - Refunds are manual in v1 (admin action logged). A refund **removes the refunded pass's duration** from the
   entitlement end date; other stacked passes keep their own days (e.g. active until 11 March from two stacked 7-day
   passes, refund of one → active until 4 March).
-- Receipts: in-app receipt with amount, date and time in the candidate's zone, reference, product; no fabricated tax
-  info; a refunded payment is marked as refunded.
+- Receipts (feature `recus.feature`): in-app receipt dated at **confirmation** time (when the pass is activated), in
+  the candidate's zone, with product, amount shown as « 2 500 FCFA (XAF) » / « 2 500 FCFA (XOF) », and the
+  aggregator reference; no fabricated tax info; a refunded payment is marked as refunded.
+- Account deletion: receipts disappear from the app; payment records are kept **pseudonymised** for the legal
+  retention period (TODO(verify), docs/10), visible only to accounting.
 - Failure copy: « Le paiement n'a pas été confirmé. Si ton compte a été débité, ton pass s'activera dès la
   confirmation. Sinon, réessaie ou choisis un autre moyen. Référence : {ref} »
 - All timestamps stored in UTC, displayed in the candidate's zone.

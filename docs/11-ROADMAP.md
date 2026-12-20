@@ -9,7 +9,7 @@ holds, and the PO has used it on a real Android phone on a mobile network.
 | M1 | Phone sign-in | `auth-telephone.feature` | OTP provider adapter |
 | M2 | Free diagnostic | `diagnostic.feature`, `diagnostic-comprehension.feature`, `progression.feature` | first push-to-talk oral (`DIAG_EO`, no LiveKit yet), v0 provisional calibration mapping, Langfuse tracing |
 | M3 | Written correction | `correction-ecrite.feature` | Inngest grading workflow, Python eval runner, first eval report |
-| M4 | Voice spike & benchmarks | (no feature) ADR-0003, ADR-0006 and ADR-0012 benchmarks | LiveKit Agents spike Node vs Python, STT/TTS accent benchmark, latency test from Douala/Abidjan, embeddings latency check |
+| M4 | Voice spike & benchmarks | (no feature) ADR-0003, ADR-0006 and ADR-0012 benchmarks | LiveKit Agents spike Node vs Python, STT/TTS accent benchmark, latency test from Douala/Abidjan, embeddings latency check, Claude first-token ≤ 550 ms check |
 | M5 | AI oral examiner (TCF) | `examinateur-oral-tcf.feature`, `analyse-audio.feature`, `consentements.feature` | LiveKit Cloud, examiner-agent, R2 egress, audio-ml features, retention purges |
 | M6 | Anti-recitation | `anti-recitation.feature` | pgvector templates, recitation signals; live hint only after the F1 gate |
 | M7 | Passes & Mobile Money | `paiement-pass.feature`, `recus.feature` | aggregator adapter (ADR-0004), reconciliation workflow |

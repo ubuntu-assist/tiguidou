@@ -67,6 +67,10 @@ additionally get browser/device bindings. The TypeScript Cucumber profile exclud
 - Persona names: Aïcha (Douala, MTN MoMo), Koffi (Abidjan, Orange Money / Wave).
 - **Configurable thresholds are stated in a `Contexte` step** (e.g. « Et que le seuil de relance est 0,7 »), never
   left implicit.
+- Environments in Gherkin: « développement » = `local`/`test`, « préproduction » = `staging`, « production » =
+  `production` (`APP_ENV`, docs/03).
+- Business words in Gherkin: « examinateur » = the examiner (`ExaminerModel`), « correcteur » = the grader
+  (`Grader`), « correspondance » = the calibration mapping, « agrégateur » = the payment aggregator.
 - **Exam facts are spec-driven**: scenarios give neutral test values (« 120 secondes de préparation puis 210 secondes
   d'échange », a test NCLC table), never the real exam values, which live only in `packages/exam-specs`.
 

@@ -21,6 +21,10 @@ Fonctionnalité: Connexion par numéro de téléphone
 
   Règle: Un code à usage unique confirme le numéro
 
+    Contexte:
+      Étant donné qu'un code de connexion expire après 5 minutes
+      Et qu'après 5 codes erronés le numéro est bloqué pendant 15 minutes
+
     @ui
     Scénario: Connexion réussie avec le code reçu
       Quand Aïcha demande un code de connexion par "SMS"

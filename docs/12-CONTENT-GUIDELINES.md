@@ -12,6 +12,8 @@
 - Next to any score: « Estimation non officielle »
 - Before the first recording: consent text (versioned in `packages/domain/config/consents/`).
 - When the range is too wide: « Estimation trop incertaine »
+- Comprehension diagnostic with no level reached: « En dessous de NCLC {n} »
+- Skill not estimated yet: « Pas encore d'estimation »; uncertain skill on the dashboard: « À préciser »
 - While the calibration is provisional: « Confiance : indicative » and a line saying the estimate is being calibrated
   (exact wording to write with the consent texts).
 
@@ -28,6 +30,7 @@ officiel ») are not claims about Tiguidou.
 ## French typography
 - Narrow no-break space (U+202F) before `! ? ;` and inside « », no-break space (U+00A0) before `:`.
 - Numbers: `2 500 FCFA` (no-break space as thousands separator), dates `1er mars 2027`, times `9 h 30`.
+- On receipts and payment screens, add the ISO code in small type: « 2 500 FCFA (XAF) », « 2 500 FCFA (XOF) ».
 - Dates and times are shown in the candidate's country zone (Africa/Douala, Africa/Abidjan).
 - Typographic apostrophe ’ preferred in long copy; be consistent within a screen.
 - Implement `formatMoney`, `formatDate`, `frenchTypography()` helpers in `packages/domain/format` and use them.

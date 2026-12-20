@@ -78,7 +78,7 @@ Each port has a controllable fake in `packages/test-support/fakes` (Python fakes
 
 | Table | Key fields |
 |---|---|
-| `candidates` | id, phone_e164 (unique; deleted on account deletion), display_name, first_name (optional, shown on a verdict only if the candidate chooses), country (`CM`/`CI`), target_exam, target_nclc, created_at, deleted_at |
+| `candidates` | id, phone_e164 (unique; deleted by the account-deletion job within 24 h), display_name, first_name (optional, shown on a verdict only if the candidate chooses), country (`CM`/`CI`), target_exam, target_nclc, created_at, deleted_at |
 | `candidate_skill_targets` | candidate_id, skill, target_nclc (absent row = `candidates.target_nclc`) |
 | `diagnostic_limits` | phone_hash (salted), last_completed_at, expires_at (kept 12 months after account deletion) |
 | `consents` | candidate_id, kind (`voice_recording`, `calibration_use`, `marketing`), text_version, granted_at, revoked_at |
@@ -153,6 +153,10 @@ records a turn locally (Opus) and uploads it; the same use cases process it turn
 | `AI_MODEL_FAST` | — | light tasks: recitation explanation, diagnostic summary, post-turn classification |
 | `RECITATION_LIVE_THRESHOLD` | 0.7 | live recitation score above which the next turn must be a detail follow-up |
 | `DIAG_MIN_SPEECH_S` | 30 | below this much speech, the diagnostic oral is « estimation impossible » |
+| `DIAG_STAGE1_LEVEL` | B2 | CEFR level of the 8 first-stage comprehension items |
+| `DIAG_ROUTE_UP_MIN` / `DIAG_ROUTE_SAME_MIN` | 6 / 4 | stage-1 score (out of 8) for stage 2 at C1 / at B2; below → B1 |
+| `DIAG_LEVEL_PASS_RATIO` | 0.70 | share of correct answers for a CEFR level to count as reached |
+| `EXAMINER_CONSTRAINT_REQUIRED_AT` | 0.5 | share of the T2 exchange time after which, with no constraint yet, the next turn must introduce one |
 | `FAIR_USE_ORAL_PER_DAY` / `FAIR_USE_WRITING_PER_DAY` | 20 / 20 | pass fair-use caps (docs/08) |
 | `PAYMENT_RECONCILE_EVERY_MIN` / `PAYMENT_EXPIRE_AFTER_H` | 15 / 24 | reconciliation cadence and expiry (docs/08) |
 | `OTP_*` | see docs/10 | OTP expiry, attempts, lockout and request limits |

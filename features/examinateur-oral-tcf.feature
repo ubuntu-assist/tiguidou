@@ -19,7 +19,7 @@ Fonctionnalité: Examinateur oral IA — TCF Canada
       Et son oral est envoyé à l'évaluation
 
     Scénario: L'examinateur ne conclut pas avant la fin du temps
-      Étant donné que la spécification de test indique 120 secondes d'échange pour "TCF EO tâche 1"
+      Étant donné que la spécification de test indique pour "TCF EO tâche 1" 0 seconde de préparation puis 120 secondes d'échange
       Et qu'Aïcha parle avec l'examinateur depuis 60 secondes
       Quand l'examinateur prépare sa question suivante
       Alors il n'est pas invité à conclure
@@ -40,7 +40,7 @@ Fonctionnalité: Examinateur oral IA — TCF Canada
   Règle: L'interaction de la tâche 2 comporte exactement une contrainte inattendue
 
     Contexte:
-      Étant donné que la contrainte inattendue doit être introduite avant 50 % du temps d'échange
+      Étant donné que la contrainte inattendue est exigée dès 50 % du temps d'échange si elle n'a pas encore été introduite
 
     Scénario: Une contrainte inattendue dans l'interaction
       Étant donné qu'Aïcha passe "TCF EO tâche 2" où l'examinateur joue le responsable d'un club de sport
@@ -48,7 +48,8 @@ Fonctionnalité: Examinateur oral IA — TCF Canada
       Alors l'examinateur a introduit exactement une contrainte inattendue
 
     Scénario: La contrainte est exigée à mi-parcours
-      Étant donné qu'Aïcha passe "TCF EO tâche 2" avec 210 secondes d'échange
+      Étant donné que la spécification de test indique pour "TCF EO tâche 2" 120 secondes de préparation puis 210 secondes d'échange
+      Et qu'Aïcha passe "TCF EO tâche 2"
       Et qu'aucune contrainte inattendue n'a encore été introduite
       Quand 105 secondes d'échange se sont écoulées
       Alors l'examinateur doit introduire une contrainte inattendue à son tour suivant
