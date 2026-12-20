@@ -20,7 +20,10 @@ Fonctionnalité: Diagnostic NCLC gratuit
       Et elle voit la mention « Estimation non officielle »
 
     Scénario: La compétence limitante est mise en avant
-      Étant donné que le diagnostic d'Aïcha donne:
+      Étant donné la table de suggestions de test suivante:
+        | compétence        | niveau | tâche          |
+        | expression écrite | NCLC 6 | TCF EE tâche 3 |
+      Et que le diagnostic d'Aïcha donne:
         | compétence           | estimation |
         | compréhension orale  | NCLC 9–10  |
         | compréhension écrite | NCLC 9–10  |
@@ -50,3 +53,11 @@ Fonctionnalité: Diagnostic NCLC gratuit
       Quand le diagnostic est évalué
       Alors l'expression orale est marquée "estimation impossible"
       Et on lui propose de refaire la tâche orale
+
+  Règle: L'oral du diagnostic demande le consentement à l'enregistrement de la voix
+
+    Scénario: Consentement avant l'oral du diagnostic
+      Étant donné qu'Aïcha n'a jamais donné son consentement à l'enregistrement de sa voix
+      Quand elle arrive à la partie "expression orale" du diagnostic
+      Alors le texte de consentement lui est présenté avec la durée de conservation de "90 jours"
+      Et aucun enregistrement ne commence avant son accord

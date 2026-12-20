@@ -28,6 +28,24 @@ Fonctionnalité: Conformité et honnêteté des estimations
       Et le rapport indique « Estimation trop incertaine »
       Et le rapport propose de refaire la tâche pour affiner l'estimation
 
+    Plan du scénario: Largeur maximale d'une fourchette affichée en chiffres
+      Étant donné qu'une évaluation est estimée entre "<min>" et "<max>"
+      Quand le rapport est généré
+      Alors le rapport affiche "<affichage>"
+
+      Exemples:
+        | min    | max    | affichage                  |
+        | NCLC 8 | NCLC 9 | NCLC 8–9                   |
+        | NCLC 7 | NCLC 9 | Estimation trop incertaine |
+
+    Scénario: Estimation avec une correspondance de calibration provisoire
+      Étant donné que la correspondance de calibration en vigueur est provisoire
+      Et qu'Aïcha a une évaluation d'expression écrite
+      Quand elle consulte son rapport
+      Alors elle voit une fourchette de 2 niveaux NCLC consécutifs
+      Et elle voit la confiance "indicative"
+      Et le rapport indique que l'estimation est en cours de calibration
+
   Règle: Les promesses interdites ne sont jamais publiées
 
     Plan du scénario: Rejet des formulations interdites dans les textes publiés

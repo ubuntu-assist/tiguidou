@@ -41,3 +41,19 @@ Fonctionnalité: Connexion par numéro de téléphone
     Scénario: Code envoyé par WhatsApp
       Quand Aïcha demande un code de connexion par "WhatsApp"
       Alors un code lui est envoyé sur WhatsApp
+
+  Règle: Les demandes de code sont limitées
+
+    Contexte:
+      Étant donné que les demandes de code sont limitées à 3 par numéro et à 10 par connexion internet, par heure
+
+    Scénario: Trop de codes demandés pour un même numéro
+      Étant donné qu'Aïcha a demandé 3 codes de connexion entre 9 h 00 et 9 h 20
+      Quand elle demande un quatrième code à 9 h 40
+      Alors aucun code n'est envoyé
+      Et on lui indique qu'elle pourra en redemander un à 10 h 00
+
+    Scénario: Trop de codes demandés depuis une même connexion internet
+      Étant donné que 10 codes ont été demandés dans la dernière heure depuis la connexion internet d'Aïcha pour d'autres numéros
+      Quand Aïcha demande un code de connexion
+      Alors aucun code n'est envoyé

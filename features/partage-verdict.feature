@@ -20,6 +20,12 @@ Fonctionnalité: Partager son verdict sur WhatsApp
       Quand elle crée sa carte de verdict
       Alors la carte affiche « En route vers NCLC 9 »
 
+    Scénario: Objectif atteint seulement par la borne haute
+      Étant donné qu'Aïcha vise "NCLC 9" en expression orale
+      Et que sa dernière estimation est "NCLC 8–9"
+      Quand elle crée sa carte de verdict
+      Alors la carte affiche « En route vers NCLC 9 »
+
   Règle: Le partage protège la vie privée
 
     Scénario: Pas de numéro de téléphone sur la carte

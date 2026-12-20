@@ -18,6 +18,13 @@ Fonctionnalité: Examinateur oral IA — TCF Canada
       Et l'échange se termine après 210 secondes
       Et son oral est envoyé à l'évaluation
 
+    Scénario: L'examinateur ne conclut pas avant la fin du temps
+      Étant donné que la spécification de test indique 120 secondes d'échange pour "TCF EO tâche 1"
+      Et qu'Aïcha parle avec l'examinateur depuis 60 secondes
+      Quand l'examinateur prépare sa question suivante
+      Alors il n'est pas invité à conclure
+      Et la tâche continue
+
     Scénario: Temps de préparation de la tâche 2
       Étant donné que la spécification de test indique pour "TCF EO tâche 2" 120 secondes de préparation puis 210 secondes d'échange
       Quand Aïcha démarre "TCF EO tâche 2"
@@ -30,10 +37,27 @@ Fonctionnalité: Examinateur oral IA — TCF Canada
       Quand elle dit « Je travaille dans une pharmacie à Bonamoussadi »
       Alors la question suivante de l'examinateur porte sur un élément de sa réponse
 
+  Règle: L'interaction de la tâche 2 comporte exactement une contrainte inattendue
+
+    Contexte:
+      Étant donné que la contrainte inattendue doit être introduite avant 50 % du temps d'échange
+
     Scénario: Une contrainte inattendue dans l'interaction
       Étant donné qu'Aïcha passe "TCF EO tâche 2" où l'examinateur joue le responsable d'un club de sport
       Quand l'échange se termine
       Alors l'examinateur a introduit exactement une contrainte inattendue
+
+    Scénario: La contrainte est exigée à mi-parcours
+      Étant donné qu'Aïcha passe "TCF EO tâche 2" avec 210 secondes d'échange
+      Et qu'aucune contrainte inattendue n'a encore été introduite
+      Quand 105 secondes d'échange se sont écoulées
+      Alors l'examinateur doit introduire une contrainte inattendue à son tour suivant
+
+    Scénario: Jamais de seconde contrainte
+      Étant donné qu'Aïcha passe "TCF EO tâche 2"
+      Et que l'examinateur a déjà introduit une contrainte inattendue
+      Quand l'examinateur prépare sa réponse suivante
+      Alors il n'est pas autorisé à introduire une autre contrainte
 
   Règle: L'examinateur reste dans son rôle
 
@@ -46,6 +70,12 @@ Fonctionnalité: Examinateur oral IA — TCF Canada
     Scénario: Le candidat parle une autre langue
       Quand Aïcha répond en anglais pendant une tâche
       Alors l'examinateur répète sa question en français
+
+    Scénario: Une réponse de l'examinateur qui n'est pas en français est coupée
+      Étant donné qu'Aïcha passe "TCF EO tâche 1"
+      Quand l'examinateur commence une réponse en anglais
+      Alors cette réponse est coupée avant d'être entendue en entier
+      Et l'examinateur répète sa question en français
 
   Règle: L'oral continue malgré une connexion fragile
 
@@ -77,6 +107,19 @@ Fonctionnalité: Examinateur oral IA — TCF Canada
       Quand son évaluation est prête
       Alors l'évaluation est marquée "qualité audio faible"
       Et on lui conseille de refaire la tâche dans un endroit calme
+
+  Règle: Le critère d'interaction n'est évalué qu'en tâche 2
+
+    Plan du scénario: Critères évalués selon la tâche
+      Étant donné qu'Aïcha a terminé "<tâche>"
+      Quand son évaluation est prête
+      Alors le critère « interaction » est <état>
+
+      Exemples:
+        | tâche          | état       |
+        | TCF EO tâche 1 | non évalué |
+        | TCF EO tâche 2 | évalué     |
+        | TCF EO tâche 3 | non évalué |
 
   Règle: L'évaluation ignore l'origine et l'accent du candidat
 
