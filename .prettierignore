@@ -1,0 +1,9 @@
+# Prose and specifications are formatted by hand
+*.md
+docs/
+features/
+.claude/
+# Generated or owned by other tools
+pnpm-lock.yaml
+services/audio-ml/
+packages/contracts/src/generated/

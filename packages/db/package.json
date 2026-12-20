@@ -1,0 +1,15 @@
+{
+  "name": "@tiguidou/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Drizzle schema (incl. pgvector), migrations, repositories",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run"
+  }
+}

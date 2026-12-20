@@ -77,7 +77,8 @@ Subagents: `gherkin-author`, `bdd-reviewer`, `exam-expert`.
 
 ```bash
 pnpm install && uv sync --project services/audio-ml
-docker compose up -d       # postgres+pgvector, livekit-server (dev), inngest dev server, minio (R2 stand-in)
+docker compose up -d       # postgres+pgvector, livekit-server (dev), inngest dev server, seaweedfs (R2 stand-in)
+                           # 5432 taken locally? POSTGRES_PORT=5433 docker compose up -d (and match DATABASE_URL)
 pnpm dev                   # web, examiner-agent, workflows, audio-ml
 pnpm test:unit             # Vitest
 pnpm test:bdd              # Cucumber (TS steps) against fakes
@@ -90,7 +91,11 @@ pnpm contracts:gen         # regenerate TS types from the audio-ml OpenAPI schem
 pnpm lint && pnpm typecheck  # includes ruff + pyright for Python
 pnpm db:migrate
 ```
-If a command does not exist yet, create it as part of the current task and list it here.
+If a command does not exist yet, create it as part of the current task and list it here. Commands not implemented
+yet are stubs (`scripts/stub.mjs`): they print `[stub] … nothing was run` and exit 0. Today: `test:bdd`,
+`test:bdd:py`, `test:e2e`, `test:contract`, `eval`, `contracts:gen`, `db:migrate`. `pnpm format` runs Prettier.
+Versions are pinned exactly (package.json, pyproject.toml, docker-compose.yml, CI actions); TypeScript stays on 6.0.x
+until typescript-eslint supports 7.
 
 ## 5. Repository layout
 

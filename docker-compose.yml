@@ -1,0 +1,51 @@
+# Local development dependencies (CLAUDE.md §4). Production uses managed services (docs/03 § Infrastructure).
+name: tiguidou
+
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg18
+    environment:
+      POSTGRES_USER: tiguidou
+      POSTGRES_PASSWORD: tiguidou
+      POSTGRES_DB: tiguidou
+    ports: ["${POSTGRES_PORT:-5432}:5432"]
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01-extensions.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tiguidou -d tiguidou"]
+      interval: 5s
+      retries: 10
+
+  livekit:
+    image: livekit/livekit-server:v1.14.1
+    # --dev uses the API key "devkey" and secret "secret" (see .env.example)
+    command: ["--dev", "--bind", "0.0.0.0", "--node-ip", "127.0.0.1"]
+    ports: ["7880:7880", "7881:7881", "7882:7882/udp"]
+
+  inngest:
+    image: inngest/inngest:v1.58.0
+    command: ["inngest", "dev", "-u", "http://host.docker.internal:3030/api/inngest"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["8288:8288"]
+
+  # S3-compatible stand-in for Cloudflare R2. MinIO no longer publishes images; see ADR-0011.
+  storage:
+    image: chrislusf/seaweedfs:4.58
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-s3.config=/etc/seaweedfs/s3.json"]
+    ports: ["8333:8333"]
+    volumes:
+      - storage-data:/data
+      - ./infra/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+
+  storage-init:
+    image: chrislusf/seaweedfs:4.58
+    depends_on: [storage]
+    entrypoint: ["/bin/sh", "/init-buckets.sh"]
+    volumes:
+      - ./infra/seaweedfs/init-buckets.sh:/init-buckets.sh:ro
+    restart: "no"
+
+volumes:
+  postgres-data:
+  storage-data:

@@ -1,0 +1,12 @@
+{
+  "name": "@tiguidou/audio-ml",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Python FastAPI service run through uv; these scripts let Turborepo include it in lint, typecheck and unit tests",
+  "scripts": {
+    "lint": "uv run ruff check . && uv run ruff format --check .",
+    "typecheck": "uv run pyright",
+    "test:unit": "uv run pytest",
+    "dev": "uv run uvicorn audio_ml.main:app --reload --port 8000"
+  }
+}

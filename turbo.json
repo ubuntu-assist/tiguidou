@@ -1,0 +1,9 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "lint": { "outputs": [] },
+    "typecheck": { "outputs": [] },
+    "test:unit": { "outputs": [] },
+    "dev": { "cache": false, "persistent": true }
+  }
+}

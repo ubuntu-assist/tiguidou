@@ -1,0 +1,15 @@
+{
+  "name": "@tiguidou/payments",
+  "version": "0.0.0",
+  "private": true,
+  "description": "PaymentProvider adapters (aggregator) and fake",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run"
+  }
+}

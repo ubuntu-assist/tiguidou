@@ -160,7 +160,11 @@ records a turn locally (Opus) and uploads it; the same use cases process it turn
 | `EXAMINER_CONSTRAINT_REQUIRED_AT` | 0.5 | share of the T2 exchange time after which, with no constraint yet, the next turn must introduce one |
 | `FAIR_USE_ORAL_PER_DAY` / `FAIR_USE_WRITING_PER_DAY` | 20 / 20 | pass fair-use caps (docs/08) |
 | `PAYMENT_RECONCILE_EVERY_MIN` / `PAYMENT_EXPIRE_AFTER_H` | 15 / 24 | reconciliation cadence and expiry (docs/08) |
-| `OTP_*` | see docs/10 | OTP expiry, attempts, lockout and request limits |
+| `OTP_EXPIRY_MIN` / `OTP_MAX_ATTEMPTS` / `OTP_LOCKOUT_MIN` | 5 / 5 / 15 | OTP expiry, wrong codes before lockout, lockout length (docs/10) |
+| `OTP_MAX_PER_PHONE_PER_HOUR` / `OTP_MAX_PER_IP_PER_HOUR` | 3 / 10 | OTP request limits (docs/10) |
+| `LIVEKIT_TOKEN_TTL_MIN` / `S3_SIGNED_URL_TTL_MIN` | 15 / 10 | candidate token and signed URL lifetimes (docs/10) |
+
+`.env.example` lists every variable (infrastructure, providers and the keys above).
 
 No fallback chain between model ids.
 - Cost per attempt tracked (LiveKit minutes, STT seconds, TTS characters, tokens); alert if a 7-day pass user costs

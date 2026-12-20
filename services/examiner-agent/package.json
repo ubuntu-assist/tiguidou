@@ -1,0 +1,15 @@
+{
+  "name": "@tiguidou/examiner-agent",
+  "version": "0.0.0",
+  "private": true,
+  "description": "LiveKit Agents worker: examiner turn loop, timers, live recitation hint",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run"
+  }
+}

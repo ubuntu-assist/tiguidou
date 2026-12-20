@@ -1,0 +1,15 @@
+{
+  "name": "@tiguidou/voice",
+  "version": "0.0.0",
+  "private": true,
+  "description": "LiveKit room/token service and client helpers shared by web and mobile",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run"
+  }
+}

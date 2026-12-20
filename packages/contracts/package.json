@@ -1,0 +1,15 @@
+{
+  "name": "@tiguidou/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Generated TypeScript client for audio-ml (do not edit by hand; pnpm contracts:gen)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run"
+  }
+}

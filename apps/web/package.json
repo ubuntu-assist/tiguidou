@@ -1,0 +1,15 @@
+{
+  "name": "@tiguidou/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Next.js PWA: funnel, diagnostic, reports, payments, share pages, partner dashboard (Next.js added with the first @ui feature)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run"
+  }
+}

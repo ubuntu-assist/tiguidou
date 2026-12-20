@@ -1,0 +1,37 @@
+{
+  "name": "tiguidou",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.12.0 <25"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "lint": "turbo run lint && prettier --check .",
+    "typecheck": "turbo run typecheck",
+    "test:unit": "turbo run test:unit",
+    "test:bdd": "node scripts/stub.mjs test:bdd \"Cucumber harness (Prompt 0.3)\"",
+    "test:bdd:py": "node scripts/stub.mjs test:bdd:py \"pytest-bdd harness (Prompt 0.3)\"",
+    "test:e2e": "node scripts/stub.mjs test:e2e \"playwright-bdd (Prompt 0.3)\"",
+    "test:all": "pnpm test:unit && pnpm test:bdd && pnpm test:bdd:py && pnpm test:e2e",
+    "test:contract": "node scripts/stub.mjs test:contract \"provider contract tests (real adapters)\"",
+    "eval": "node scripts/stub.mjs eval \"Python eval runner (M3)\"",
+    "contracts:gen": "node scripts/stub.mjs contracts:gen \"OpenAPI → packages/contracts (Prompt 0.4)\"",
+    "db:migrate": "node scripts/stub.mjs db:migrate \"Drizzle migrations (first feature that persists data)\"",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "turbo": "2.11.17",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  }
+}

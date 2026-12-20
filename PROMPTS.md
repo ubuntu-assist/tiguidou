@@ -25,7 +25,7 @@ Create the monorepo described in docs/03-ARCHITECTURE.md and CLAUDE.md §5, foll
   package with a package.json and one placeholder test. Do NOT create apps/mobile yet (milestone M9).
 - services/audio-ml: Python 3.12 with uv, FastAPI hello endpoint, Pydantic, ruff, pyright, pytest. Turbo tasks wrap
   the uv commands so `pnpm lint`, `pnpm typecheck` and `pnpm test:unit` cover Python too.
-- docker-compose.yml: postgres with pgvector, livekit-server (dev mode), inngest dev server, minio (R2 stand-in).
+- docker-compose.yml: postgres with pgvector, livekit-server (dev mode), inngest dev server, S3-compatible R2 stand-in (SeaweedFS, ADR-0011).
 - .env.example with every variable mentioned in the docs; scripts from CLAUDE.md §4 (stubs allowed).
 - GitHub Actions: lint → typecheck → unit → bdd, for both languages, with pnpm and uv caching.
 Show me the tree, run everything, commit "chore: bootstrap monorepo".

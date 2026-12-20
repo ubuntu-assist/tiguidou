@@ -1,0 +1,18 @@
+node_modules/
+.turbo/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# Eval data never goes to git (docs/07)
+evals/golden/**/data/
+evals/data/

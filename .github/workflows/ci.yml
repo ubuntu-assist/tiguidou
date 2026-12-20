@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: lint → typecheck → unit → bdd (TypeScript + Python)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      # pnpm version comes from "packageManager" in package.json
+      - uses: pnpm/action-setup@v6.1.1
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.14.0"
+          enable-cache: true
+          cache-dependency-glob: services/audio-ml/uv.lock
+
+      - name: Install
+        run: |
+          pnpm install --frozen-lockfile
+          uv sync --project services/audio-ml --locked
+
+      - name: Lint (ESLint, Prettier, ruff)
+        run: pnpm lint
+
+      - name: Typecheck (tsc, pyright)
+        run: pnpm typecheck
+
+      - name: Unit tests (Vitest, pytest)
+        run: pnpm test:unit
+
+      - name: BDD (Cucumber, pytest-bdd)
+        run: |
+          pnpm test:bdd
+          pnpm test:bdd:py

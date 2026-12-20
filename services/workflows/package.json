@@ -1,0 +1,15 @@
+{
+  "name": "@tiguidou/workflows",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Inngest functions: grading, payments reconciliation, share cards, verified results, purges",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run"
+  }
+}

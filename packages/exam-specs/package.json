@@ -1,0 +1,15 @@
+{
+  "name": "@tiguidou/exam-specs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Exam formats and NCLC tables as versioned YAML, plus their loader",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run"
+  }
+}
