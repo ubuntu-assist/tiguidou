@@ -40,6 +40,7 @@ Following docs/04-BDD-WORKFLOW.md and ADR-0002:
 - Python: pytest-bdd (>= 8) in services/audio-ml collecting only @py scenarios from /features. First verify that
   `# language: fr` parses (dry run on features/analyse-audio.feature); if not, tell me and propose behave instead.
 - CI: dry-run checks for undefined/ambiguous steps in both runners.
+- CI: in the bdd step of .github/workflows/ci.yml set FAIL_ON_STUB to "1", so a stub command fails the step.
 Run both suites: every scenario reported as undefined, nothing crashing. Commit.
 ```
 

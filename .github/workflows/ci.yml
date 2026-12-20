@@ -48,6 +48,10 @@ jobs:
         run: pnpm test:unit
 
       - name: BDD (Cucumber, pytest-bdd)
+        env:
+          # A stub command fails the step when this is "1". Prompt 0.3 sets it to "1" once both
+          # BDD runners are real; never set it back to "0".
+          FAIL_ON_STUB: "0"
         run: |
           pnpm test:bdd
           pnpm test:bdd:py
