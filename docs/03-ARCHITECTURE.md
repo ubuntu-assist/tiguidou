@@ -152,6 +152,7 @@ records a turn locally (Opus) and uploads it; the same use cases process it turn
 | `AI_MODEL_GRADER` | — | all grading (oral, writing, diagnostic productions) |
 | `AI_MODEL_FAST` | — | light tasks: recitation explanation, diagnostic summary, post-turn classification |
 | `RECITATION_LIVE_THRESHOLD` | 0.7 | live recitation score above which the next turn must be a detail follow-up |
+| `RECITATION_REPORT_THRESHOLD` | 0.75 | post-task recitation score above which the report shows the « Spontanéité » section |
 | `DIAG_MIN_SPEECH_S` | 30 | below this much speech, the diagnostic oral is « estimation impossible » |
 | `DIAG_STAGE1_LEVEL` | B2 | CEFR level of the 8 first-stage comprehension items |
 | `DIAG_ROUTE_UP_MIN` / `DIAG_ROUTE_SAME_MIN` | 6 / 4 | stage-1 score (out of 8) for stage 2 at C1 / at B2; below → B1 |

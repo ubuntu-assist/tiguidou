@@ -26,6 +26,7 @@ a model cannot be "more accurate" than raters agree with each other.
 | Boundary accuracy at NCLC 9/10 | within-±0 on samples labelled 8–10 | track; the top of the scale matters most |
 | Accent gap | max difference of mean error between accent groups | ≤ 0.5 point on 0–20 (eval gate only, not a BDD scenario) |
 | Recitation F1 | on `recitation` set | ≥ 0.80 before the live hint ships |
+| Recitation thresholds | `RECITATION_LIVE_THRESHOLD` (0.7) and `RECITATION_REPORT_THRESHOLD` (0.75) tuned on the `recitation` set: the report threshold favours precision (a false « Spontanéité » statement damages trust) | report each eval run |
 | Schema validity | share of outputs valid at first try | ≥ 98 % |
 | Cost & latency | tokens, p50/p95 latency | within budget in docs/03 |
 

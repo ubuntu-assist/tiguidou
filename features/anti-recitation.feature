@@ -9,6 +9,7 @@ Fonctionnalité: Détection de la récitation
     Étant donné que Koffi est connecté avec un pass actif
     Et qu'il passe "TCF EO tâche 3"
     Et que le seuil de relance est 0,7
+    Et que le seuil d'affichage de la section « Spontanéité » est 0,75
 
   Règle: Une réponse qui semble récitée déclenche une relance imprévisible
 

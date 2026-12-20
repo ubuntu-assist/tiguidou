@@ -73,7 +73,11 @@ Product behaviour:
 - Live: if the light score > `RECITATION_LIVE_THRESHOLD` (config, start at 0.7), the examiner's next turn must be a
   spontaneous follow-up tied to a concrete detail (« Vous avez parlé de votre quartier : qu'est-ce que vous y
   changeriez ? »). The examiner uses *vous* during exam tasks; reports use *tu*.
-- Report: a « Spontanéité » section explains what sounded memorised and how to practise adapting. Wording is
+- Report: when the post-task score > `RECITATION_REPORT_THRESHOLD` (config, start at 0.75), a « Spontanéité »
+  section explains what sounded memorised and how to practise adapting. This threshold is higher than the live one
+  on purpose: a surprise follow-up costs nothing even when the candidate wasn't reciting, but a statement in the
+  report is a judgment the candidate reads, and a false one damages trust. Both thresholds are tuned later on the
+  `recitation` eval set (docs/07). Wording is
   educational, never accusatory (« Cette partie ressemblait à un texte appris par cœur »).
 - Scoring: recitation counts **only through the spontaneity criterion** (no double penalty on task achievement or
   interaction). Its weight is in the calibration file, fitted on the golden set.

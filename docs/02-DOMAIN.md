@@ -107,7 +107,9 @@ It is **not** used to display levels: displayed levels are always NCLC (or « Es
 ## Comprehension diagnostic rules (values are configuration, docs/03)
 - Stage 1: 8 reviewed items at **B2**. Routing to stage 2 (8 items): ≥ 6/8 → **C1**; 4–5/8 → **B2**; ≤ 3/8 → **B1**.
 - Estimate = the highest CEFR level with **≥ 70 %** correct over all items of that level, **and** every lower level
-  that was tested also ≥ 70 %; then converted with the CEFR ↔ NCLC mapping.
+  that was tested also ≥ 70 %; then converted with the CEFR ↔ NCLC mapping. Every tested level from the bottom must
+  pass: C1 ≥ 70 % with B2 < 70 % gives « En dessous de NCLC {n} ». Routing can't produce that case, so it has no
+  scenario; it is covered by a domain unit test.
 - No level reaches 70 %: « En dessous de NCLC {n} », where n = the lower bound of the NCLC range of the lowest tested
   level, plus a suggested starting exercise.
 - Express Entry: points depend on the NCLC of **each** of the four skills; the weakest skill often limits the result.
