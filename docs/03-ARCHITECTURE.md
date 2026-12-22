@@ -13,7 +13,7 @@
 ## System context
 
 ```
-                 WhatsApp link                       daily practice (from M8)
+                 WhatsApp link                       daily practice (from M9)
                       │                                      │
                apps/web (Next.js PWA)                 apps/mobile (Expo, Android)
                       │  HTTPS (BFF)                         │

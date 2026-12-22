@@ -64,7 +64,7 @@ Subagents: `gherkin-author`, `bdd-reviewer`, `exam-expert`.
 | Database | PostgreSQL + pgvector, Drizzle ORM | 0008 |
 | Durable workflows | Inngest (grading, payments reconciliation, verified results, purges) | 0009 |
 | Web | Next.js (App Router) PWA: funnel, diagnostic, share pages, partner dashboard | 0010 |
-| Mobile | Expo (React Native) Android app from milestone M8, LiveKit React Native SDK | 0010 |
+| Mobile | Expo (React Native) Android app from milestone M9 (v1.x), LiveKit React Native SDK | 0010 |
 | Styling | design tokens in `packages/ui` → Tailwind (web) and NativeWind (mobile) | — |
 | Storage / CDN | Cloudflare R2 (audio, documents, share cards) + Cloudflare CDN | 0011 |
 | Payments | one Mobile Money aggregator behind `PaymentProvider` | 0004 |
@@ -103,7 +103,7 @@ until typescript-eslint supports 7.
 
 ```
 apps/web/                    Next.js PWA
-apps/mobile/                 Expo Android app (from M8)
+apps/mobile/                 Expo Android app (from M9, v1.x)
 services/examiner-agent/     LiveKit Agents worker: examiner turn loop, timers, recitation live hint
 services/workflows/          Inngest functions: grading, payments, share cards, verified results, purges
 services/audio-ml/           Python FastAPI: audio features, recitation signals, embeddings, calibration fit

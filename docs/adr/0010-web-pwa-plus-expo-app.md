@@ -10,7 +10,7 @@ does better on Android.
 
 ## Decision
 - **Next.js PWA** (`apps/web`): landing, diagnostic, reports, share pages, payments, partner dashboard. Works alone.
-- **Expo React Native app** (`apps/mobile`) from milestone M8: oral sessions (LiveKit RN SDK), practice, offline packs
+- **Expo React Native app** (`apps/mobile`) from milestone M9 (v1.x, after the MVP): oral sessions (LiveKit RN SDK), practice, offline packs
   (SQLite), push. Same domain types, same BFF API, same tokens (NativeWind).
 - Android first; iOS only if Canadian-diaspora demand justifies it.
 
