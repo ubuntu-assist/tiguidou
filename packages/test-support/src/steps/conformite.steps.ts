@@ -81,6 +81,14 @@ Then("la vérification de contenu le rejette", function (this: TiguidouWorld) {
   assert.equal(this.contentCheck.ok, false, "the content check accepted the text");
 });
 
+Then("la vérification de contenu l'accepte", function (this: TiguidouWorld) {
+  assert.ok(this.contentCheck, "no text was checked");
+  assert.ok(
+    this.contentCheck.ok,
+    this.contentCheck.ok ? "" : `rejected: ${this.contentCheck.error.found.join(", ")}`,
+  );
+});
+
 function currentReport(world: TiguidouWorld): EvaluationReport {
   assert.ok(world.report, "no report was generated");
   assert.ok(world.report.ok, "the report could not be generated");
