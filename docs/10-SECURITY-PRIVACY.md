@@ -26,7 +26,9 @@
 - "Supprimer mon compte" in settings: deletes the phone number **within 24 h** (only a salted hash is kept 12 months
   for the free-diagnostic limit), deletes audio and documents within 7 days, purges the Langfuse traces of the
   candidate's attempts **within 7 days** (purge workflow by attempt id), pseudonymises payment records, anonymises
-  the rest.
+  the rest. Recordings kept longer under `calibration_use` are deleted too.
+  TODO(verify) with the lawyer: whether features derived from a deleted recording that was already used in a
+  calibration fit (embeddings, audio features in the calibration set) must also be deleted within 7 days.
 
 ## Voice infrastructure and storage
 - LiveKit tokens: short-lived (≤ 15 min), scoped to one room, candidate can only publish audio.
@@ -45,7 +47,8 @@
 - Embeddings are computed by an open model self-hosted in audio-ml: answer text does not leave our infrastructure
   for embeddings (ADR-0012).
 - Use provider options for zero/limited data retention where available; document each provider's data terms in its ADR.
-- Never use candidate data to train third-party models.
+- Never use candidate data to train third-party models. TODO(verify), launch-blocking: every provider's contract
+  confirms it (vendor ADRs) before the consent text may say so (docs/12).
 
 ## Application security
 - OTP: 6 digits, hashed, 5-minute expiry. 5 wrong codes → code invalidated and a **15-minute lockout** for that

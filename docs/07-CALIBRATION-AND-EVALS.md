@@ -53,6 +53,10 @@ Confidence intervals come from cross-validated residuals: the displayed NCLC ran
 - While provisional: the displayed range always spans 2 levels, confidence is « indicative », and the report says
   the estimate is being calibrated. Accuracy claims are forbidden.
 - Replaced by the first fitted mapping once the golden set reaches its starting size and the gates pass.
+- Which two levels (PO decision, scenario to add with the grading feature): the level of the rounded raw score and
+  the neighbouring level on the side the score is closer to within its band; a tie takes the level below
+  (12 in a 12–13 band → NCLC 7–8). At the top or bottom row, the only neighbour. Below the table: « En dessous de
+  NCLC n ».
 
 ### Consent
 Only samples with an active `calibration_use` consent enter a fit. Revoking it excludes the data from the **next**

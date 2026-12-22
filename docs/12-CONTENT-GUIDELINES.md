@@ -10,12 +10,21 @@
 ## Required copy (assert exactly in tests)
 - Footer: « Tiguidou est un service indépendant de préparation. Non affilié à IRCC, France Éducation international ni à la CCI Paris Île-de-France. »
 - Next to any score: « Estimation non officielle »
-- Before the first recording: consent text (versioned in `packages/domain/config/consents/`).
+- Before the first recording: consent text, versioned in `packages/domain/src/consents/` (current: `voice_recording.v1`):
+  « Ta voix sera enregistrée pour évaluer ton oral. Elle est traitée par nos prestataires techniques pour la
+  transcription et l'évaluation. L'enregistrement est conservé 90 jours, puis supprimé. Tu peux en demander la
+  suppression à tout moment dans tes paramètres. » Buttons « J'accepte » / « Pas maintenant ».
+  TODO(verify), launch-blocking: add « Elle ne sert jamais à entraîner les modèles d'autres entreprises. » (as a new
+  text version) only once every chosen provider (Anthropic, STT, TTS, LiveKit, storage) contractually does not train
+  on our data; each vendor ADR must confirm it.
+  An accepted consent persists until revoked; a refusal applies only to the current attempt (asked again at the next
+  oral start). Declining offers the written and comprehension exercises.
 - When the range is too wide: « Estimation trop incertaine »
 - Comprehension diagnostic with no level reached: « En dessous de NCLC {n} »
 - Skill not estimated yet: « Pas encore d'estimation »; uncertain skill on the dashboard: « À préciser »
-- While the calibration is provisional: « Confiance : indicative » and a line saying the estimate is being calibrated
-  (exact wording to write with the consent texts).
+- While the calibration is provisional: « Confiance : indicative » and the line « Cette estimation est en cours de
+  calibration : elle s'affinera à mesure que nous la comparerons à des résultats officiels. »
+- Confidence labels: « indicative », « faible », « moyenne », « élevée ». A one-level range is shown as « NCLC 8 ».
 
 ## Banned claims
 The content check bans **claims about Tiguidou**, not single words. Banned phrases:
@@ -23,9 +32,15 @@ The content check bans **claims about Tiguidou**, not single words. Banned phras
 officiel », « garanti », « 100 % », « réussite assurée », « vrais sujets », « sujets de l'examen »; also any
 immigration advice (« tu auras ta résidence permanente ») and the TCF/TEF logos.
 
-**Allow-list** (always pass the check): the required labels above, i.e. « Estimation non officielle » and the
-non-affiliation sentence. Descriptive mentions of the official exams (« ton résultat officiel », « l'examen
-officiel ») are not claims about Tiguidou.
+**How the check matches** (`packages/domain/src/content/`): case- and accent-insensitive, any kind of space, all word
+forms (« officiellement », « garantie », « garantir », « certifiée »…). Immigration advice is a phrase list in
+configuration (`packages/config`); a phrase list cannot catch every paraphrase, so published copy also gets human
+review. The check runs on candidate-facing copy and on AI feedback before it is shown.
+
+**Allow-list** (whole phrases, always pass): « Estimation non officielle », the non-affiliation sentence, « aucune
+garantie de résultat » and « sans garantie de résultat » (terms, FAQ), and the descriptive « résultat officiel »,
+« résultats officiels », « examen officiel ». Not « score officiel ». Any other honest use of a banned word is
+rephrased. An allowed phrase does not protect a banned one elsewhere in the same text.
 
 ## French typography
 - Narrow no-break space (U+202F) before `! ? ;` and inside « », no-break space (U+00A0) before `:`.

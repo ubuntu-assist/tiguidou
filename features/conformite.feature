@@ -35,6 +35,7 @@ Fonctionnalité: Conformité et honnêteté des estimations
 
       Exemples:
         | min    | max    | affichage                  |
+        | NCLC 8 | NCLC 8 | NCLC 8                     |
         | NCLC 8 | NCLC 9 | NCLC 8–9                   |
         | NCLC 7 | NCLC 9 | Estimation trop incertaine |
 
@@ -53,11 +54,20 @@ Fonctionnalité: Conformité et honnêteté des estimations
       Alors la vérification de contenu le rejette
 
       Exemples:
-        | expression            |
-        | résultat garanti      |
-        | 100 % de réussite     |
-        | partenaire officiel   |
-        | vrais sujets de l'examen |
+        | expression                                  |
+        | résultat garanti                            |
+        | 100 % de réussite                           |
+        | partenaire officiel                         |
+        | vrais sujets de l'examen                    |
+        | Tiguidou, la préparation officielle         |
+        | méthode certifiée                           |
+        | centre agréé                                |
+        | réussite assurée                            |
+        | les sujets de l'examen                      |
+        | RÉSULTAT GARANTI                            |
+        | 100% de réussite                            |
+        | Estimation non officielle, résultat garanti |
+        | tu auras ta résidence permanente            |
 
     Plan du scénario: Les mentions obligatoires passent la vérification
       Quand un texte destiné aux candidats contient "<mention>"
@@ -67,6 +77,9 @@ Fonctionnalité: Conformité et honnêteté des estimations
         | mention |
         | Estimation non officielle |
         | Tiguidou est un service indépendant de préparation. Non affilié à IRCC, France Éducation international ni à la CCI Paris Île-de-France. |
+        | Compare avec ton résultat officiel |
+        | le jour de l'examen officiel |
+        | aucune garantie de résultat |
 
   Règle: Aucun enregistrement de voix sans consentement
 
@@ -77,13 +90,26 @@ Fonctionnalité: Conformité et honnêteté des estimations
       Et aucun enregistrement ne commence avant son accord
 
     Scénario: Refus du consentement
-      Étant donné qu'Aïcha refuse l'enregistrement de sa voix
-      Quand elle essaie de démarrer une tâche orale
+      Étant donné que le texte de consentement est présenté à Aïcha
+      Quand elle refuse l'enregistrement de sa voix
       Alors la tâche ne démarre pas
       Et on lui propose les exercices d'expression écrite et de compréhension
+
+    Scénario: Un refus n'est pas définitif : le consentement est redemandé à la tâche orale suivante
+      Étant donné qu'Aïcha a refusé l'enregistrement de sa voix lors d'une tâche précédente
+      Quand elle essaie de démarrer une tâche orale
+      Alors le texte de consentement lui est présenté avec la durée de conservation de "90 jours"
+      Et aucun enregistrement ne commence avant son accord
 
     Scénario: Suppression du compte
       Étant donné qu'Aïcha a 3 enregistrements de voix
       Quand elle demande la suppression de son compte
       Alors ses enregistrements sont supprimés au plus tard 7 jours après
       Et ses évaluations sont anonymisées
+
+    Scénario: La suppression du compte efface aussi les enregistrements gardés pour la calibration
+      Étant donné qu'Aïcha a un enregistrement de voix datant d'il y a 200 jours
+      Et qu'Aïcha a un enregistrement de voix datant d'il y a 3 jours
+      Et que son consentement "calibration" est "actif"
+      Quand elle demande la suppression de son compte
+      Alors ses enregistrements sont supprimés au plus tard 7 jours après
