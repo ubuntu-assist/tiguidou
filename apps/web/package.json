@@ -2,18 +2,32 @@
   "name": "@tiguidou/web",
   "version": "0.0.0",
   "private": true,
-  "description": "Next.js PWA: funnel, diagnostic, reports, payments, share pages, partner dashboard (Next.js added with the first @ui feature)",
+  "description": "Next.js PWA: funnel, diagnostic, reports, payments, share pages, partner dashboard",
   "type": "module",
-  "exports": {
-    ".": "./src/index.ts"
-  },
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "lighthouse": "tsx scripts/lighthouse.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "playwright-bdd": "10.0.0"
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "lighthouse": "13.9.1",
+    "playwright-bdd": "10.0.0",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16"
+  },
+  "dependencies": {
+    "@tiguidou/domain": "workspace:*",
+    "@tiguidou/ui": "workspace:*",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

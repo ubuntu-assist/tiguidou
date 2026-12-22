@@ -87,6 +87,7 @@ pnpm test:bdd:wip          # the @wip scenario you are implementing (plain stric
 pnpm test:bdd:py           # pytest-bdd (@py scenarios), judged against its undefined-scenario baseline
 pnpm test:bdd:py:check     # pytest-bdd dry run: undefined and ambiguous steps (+ --bdd-update-baseline)
 pnpm test:e2e              # playwright-bdd (@ui)
+pnpm lighthouse            # Lighthouse mobile audit of the web build (apps/web/.lighthouse/), fails under 90
 pnpm test:all              # everything above
 pnpm test:contract         # real provider sandboxes (needs secrets; never in default CI)
 pnpm eval -- --prompt grader.oral.v1 --set oral-tcf     # runs the Python eval runner

@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "@tiguidou/ui/tokens.css";
+@import "@tiguidou/ui/fonts.css";
+
+/* Class names used by the shared components. */
+@source "../../../../packages/ui/src";
+
+html {
+  background: var(--tg-paper);
+  color: var(--tg-slate);
+  font-family: var(--tg-font-text);
+  -webkit-text-size-adjust: 100%;
+}
