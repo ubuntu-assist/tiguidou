@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { packageName } from "./index";
+import { err, ok } from "./index";
 
-describe("@tiguidou/domain", () => {
-  it("is wired into the workspace", () => {
-    expect(packageName).toBe("@tiguidou/domain");
+describe("Result", () => {
+  it("wraps a value", () => {
+    expect(ok(3)).toEqual({ ok: true, value: 3 });
+  });
+
+  it("wraps an expected failure", () => {
+    expect(err({ kind: "not_found" })).toEqual({ ok: false, error: { kind: "not_found" } });
   });
 });
