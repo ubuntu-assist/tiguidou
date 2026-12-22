@@ -27,6 +27,17 @@ async function startOralTask(this: TiguidouWorld): Promise<void> {
 }
 
 When("elle démarre sa première tâche orale", startOralTask);
+When("elle essaie de démarrer une tâche orale", startOralTask);
+
+Given(
+  "Aïcha a refusé l'enregistrement de sa voix lors d'une tâche précédente",
+  async function (this: TiguidouWorld) {
+    await startOralTask.call(this);
+    assert.equal(this.oralStart?.kind, "consent_required");
+    this.consentDeclined = declineVoiceConsent();
+    this.oralStart = undefined;
+  },
+);
 
 Then(
   "le texte de consentement lui est présenté avec la durée de conservation de {string}",
