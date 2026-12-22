@@ -1,0 +1,146 @@
+import { z } from "zod";
+
+import {
+  type ExamSpec,
+  type NclcLevel,
+  SKILLS,
+  type Skill,
+  type SkillScale,
+  TARGET_EXAMS,
+  type TargetExam,
+} from "./types";
+
+/** The APP_ENV values (packages/config): this package does not depend on it, the caller passes the checked value. */
+export type LoaderEnvironment = "local" | "test" | "staging" | "production";
+
+export interface LoadOptions {
+  readonly appEnv: LoaderEnvironment;
+  readonly warn: (message: string) => void;
+}
+
+export interface SpecRef {
+  readonly exam: TargetExam;
+  readonly version: string;
+}
+
+export type LoadError =
+  | { readonly kind: "invalid_document"; readonly index: number; readonly issues: string }
+  | { readonly kind: "unverified"; readonly specs: readonly SpecRef[] };
+
+export type LoadResult<T> =
+  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: LoadError };
+
+/** The loaded specs. */
+export class ExamSpecCatalog {
+  readonly #specs: readonly ExamSpec[];
+
+  constructor(specs: readonly ExamSpec[]) {
+    this.#specs = specs;
+  }
+
+  all(): readonly ExamSpec[] {
+    return this.#specs;
+  }
+}
+
+const isoDate = z.iso.date();
+const nclcLevel = z
+  .number()
+  .int()
+  .min(1)
+  .max(12)
+  .transform((level) => level as NclcLevel);
+const score = z.number().int().nonnegative();
+
+const rowSchema = z
+  .strictObject({ nclc: nclcLevel, min: score, max: score })
+  .refine((row) => row.min <= row.max, { error: "min must not be above max" });
+
+const skillScaleSchema = z.strictObject({
+  score_max: z.number().int().positive(),
+  nclc: z.array(rowSchema).min(1),
+});
+
+const taskSchema = z.strictObject({
+  code: z.string().min(1),
+  skill: z.enum(SKILLS),
+  preparation_seconds: z.number().int().nonnegative(),
+  duration_seconds: z.number().int().positive(),
+});
+
+const documentSchema = z.strictObject({
+  exam: z.enum(TARGET_EXAMS),
+  version: z.string().min(1),
+  effective_from: isoDate,
+  source: z.string().min(1),
+  verified_on: isoDate.nullable(),
+  skills: z.partialRecord(z.enum(SKILLS), skillScaleSchema),
+  tasks: z.array(taskSchema).default([]),
+});
+
+type SpecDocument = z.infer<typeof documentSchema>;
+
+/**
+ * Checks parsed spec documents (YAML, see ./yaml) and applies the environment rule: staging and production refuse
+ * any spec without a verification date (docs/02).
+ */
+export function loadExamSpecs(
+  documents: readonly unknown[],
+  options: LoadOptions,
+): LoadResult<ExamSpecCatalog> {
+  const specs: ExamSpec[] = [];
+  for (const [index, document] of documents.entries()) {
+    const parsed = documentSchema.safeParse(document);
+    if (!parsed.success) {
+      return { ok: false, error: { kind: "invalid_document", index, issues: z.prettifyError(parsed.error) } };
+    }
+    specs.push(toExamSpec(parsed.data));
+  }
+
+  const unverified = specs.filter((spec) => spec.verifiedOn === null);
+  if (unverified.length > 0 && (options.appEnv === "staging" || options.appEnv === "production")) {
+    return {
+      ok: false,
+      error: { kind: "unverified", specs: unverified.map(({ exam, version }) => ({ exam, version })) },
+    };
+  }
+  return { ok: true, value: new ExamSpecCatalog(specs) };
+}
+
+/** The reason in French, as the operator reads it when loading fails. */
+export function describeLoadError(error: LoadError): string {
+  switch (error.kind) {
+    case "invalid_document":
+      return `spécification illisible n° ${String(error.index + 1)} : ${error.issues}`;
+    case "unverified":
+      return error.specs
+        .map((spec) => `spécification non vérifiée : ${spec.exam} ${spec.version}`)
+        .join("\n");
+  }
+}
+
+function toExamSpec(document: SpecDocument): ExamSpec {
+  const skills: Partial<Record<Skill, SkillScale>> = {};
+  for (const skill of SKILLS) {
+    const scale = document.skills[skill];
+    if (scale === undefined) continue;
+    skills[skill] = {
+      scoreMax: scale.score_max,
+      nclcTable: scale.nclc.map((row) => ({ nclc: row.nclc, minScore: row.min, maxScore: row.max })),
+    };
+  }
+  return {
+    exam: document.exam,
+    version: document.version,
+    effectiveFrom: document.effective_from,
+    source: document.source,
+    verifiedOn: document.verified_on,
+    tasks: document.tasks.map((task) => ({
+      code: task.code,
+      skill: task.skill,
+      preparationSeconds: task.preparation_seconds,
+      durationSeconds: task.duration_seconds,
+    })),
+    skills,
+  };
+}

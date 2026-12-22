@@ -1,4 +1,5 @@
-/** Exams Tiguidou prepares for (docs/02). */
-export type TargetExam = "TCF_CANADA" | "TEF_CANADA";
-
-export const packageName = "@tiguidou/exam-specs";
+export { describeLoadError, ExamSpecCatalog, loadExamSpecs } from "./loader";
+export type { LoadError, LoaderEnvironment, LoadOptions, LoadResult, SpecRef } from "./loader";
+export { SKILLS, TARGET_EXAMS } from "./types";
+export type * from "./types";
+export { parseSpecYaml } from "./yaml";

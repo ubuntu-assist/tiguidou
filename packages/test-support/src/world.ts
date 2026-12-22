@@ -2,6 +2,7 @@ import { World } from "@cucumber/cucumber";
 
 import type { Config, ConfigError } from "@tiguidou/config";
 import type { Country, Result } from "@tiguidou/domain";
+import type { ExamSpecCatalog, LoadResult } from "@tiguidou/exam-specs";
 
 import { FakeClock } from "./fakes/clock";
 
@@ -17,4 +18,10 @@ export class TiguidouWorld extends World {
   appEnvSetting: string | undefined;
   /** Outcome of the last « le système démarre ». */
   startup: Result<Config, ConfigError> | undefined;
+  /** Spec documents as they would be parsed from the YAML files, in the order the scenario gave them. */
+  readonly specDocuments: Record<string, unknown>[] = [];
+  /** Outcome of the last « le système charge les spécifications d'examen ». */
+  specLoad: LoadResult<ExamSpecCatalog> | undefined;
+  /** Warnings the system logged. */
+  readonly warnings: string[] = [];
 }

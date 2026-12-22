@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { appEnvSetting, parseDuree, parseMontant, parseNclc, parsePlage, parseTelephone } from "./parameters";
+import {
+  appEnvSetting,
+  parseDuree,
+  parseExam,
+  parseMontant,
+  parseNclc,
+  parsePlage,
+  parseTelephone,
+} from "./parameters";
 
 describe("{montant}", () => {
   it.each([
@@ -80,5 +88,13 @@ describe("appEnvSetting", () => {
     expect(appEnvSetting("")).toBe("");
     expect(appEnvSetting("Production")).toBe("Production");
     expect(appEnvSetting("recette")).toBe("recette");
+  });
+});
+
+describe("parseExam", () => {
+  it("accepts the two exams and refuses anything else", () => {
+    expect(parseExam("TCF_CANADA")).toBe("TCF_CANADA");
+    expect(parseExam("TEF_CANADA")).toBe("TEF_CANADA");
+    expect(() => parseExam("tcf")).toThrow(/Unknown exam/);
   });
 });

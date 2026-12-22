@@ -147,9 +147,10 @@ export const anExamSpec = (overrides: Partial<ExamSpec> = {}): ExamSpec => ({
   exam: "TCF_CANADA",
   version: "test",
   source: "test spec",
+  effectiveFrom: "2026-01-15",
   verifiedOn: "2027-01-15",
   tasks: [{ code: "TCF_EO_T2", skill: "EO", preparationSeconds: 60, durationSeconds: 180 }],
-  nclcTables: {},
+  skills: {},
   ...overrides,
 });
 
@@ -163,5 +164,29 @@ export const aCalibrationMapping = (overrides: Partial<CalibrationMapping> = {})
     { weightedMean: 0, rawScore: 0 },
     { weightedMean: 5, rawScore: 20 },
   ],
+  ...overrides,
+});
+
+/**
+ * A spec document as parsed from a YAML file (snake_case keys, docs/02), verified, with a neutral EO test table
+ * that passes every table check. Scenarios override only what they state.
+ */
+export const aSpecDocument = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
+  exam: "TCF_CANADA",
+  version: "test",
+  effective_from: "2026-01-15",
+  source: "test spec",
+  verified_on: "2026-02-01",
+  skills: {
+    EO: {
+      score_max: 20,
+      nclc: [
+        { nclc: 10, min: 16, max: 20 },
+        { nclc: 9, min: 14, max: 15 },
+        { nclc: 8, min: 12, max: 13 },
+        { nclc: 7, min: 10, max: 11 },
+      ],
+    },
+  },
   ...overrides,
 });

@@ -3,7 +3,8 @@
  * step into plain values. Business rules (e.g. phone normalisation) stay in the domain: these parsers only check
  * the shape of what a scenario wrote, and return domain value types.
  */
-import type { Country, Currency, Money, NclcLevel, NclcRange } from "@tiguidou/domain";
+import type { Country, Currency, Money, NclcLevel, NclcRange, TargetExam } from "@tiguidou/domain";
+import { TARGET_EXAMS } from "@tiguidou/exam-specs";
 
 export type { Country, Currency };
 
@@ -109,4 +110,11 @@ const APP_ENV_BY_FRENCH_NAME: Readonly<Record<string, string>> = {
  */
 export function appEnvSetting(frenchName: string): string {
   return APP_ENV_BY_FRENCH_NAME[frenchName] ?? frenchName;
+}
+
+/** "TCF_CANADA" or "TEF_CANADA", as scenarios name the exams. */
+export function parseExam(name: string): TargetExam {
+  const exam = TARGET_EXAMS.find((candidate) => candidate === name);
+  if (exam === undefined) throw new Error(`Unknown exam: "${name}" (expected ${TARGET_EXAMS.join(" or ")})`);
+  return exam;
 }

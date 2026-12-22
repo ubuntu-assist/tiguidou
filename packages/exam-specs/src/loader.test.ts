@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+
+import { describeLoadError, loadExamSpecs, type LoaderEnvironment } from "./loader";
+
+/** A spec document as parsed from YAML (snake_case keys), valid unless a test overrides a field. */
+const document = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
+  exam: "TCF_CANADA",
+  version: "2026-01",
+  effective_from: "2026-01-15",
+  source: "test source",
+  verified_on: "2026-02-01",
+  skills: {
+    EO: {
+      score_max: 20,
+      nclc: [
+        { nclc: 10, min: 16, max: 20 },
+        { nclc: 9, min: 14, max: 15 },
+      ],
+    },
+  },
+  ...overrides,
+});
+
+const load = (documents: readonly unknown[], appEnv: LoaderEnvironment = "test", warnings: string[] = []) =>
+  loadExamSpecs(documents, { appEnv, warn: (message) => warnings.push(message) });
+
+describe("loadExamSpecs", () => {
+  it("turns parsed documents into exam specs", () => {
+    const result = load([document()]);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.all()).toEqual([
+      {
+        exam: "TCF_CANADA",
+        version: "2026-01",
+        effectiveFrom: "2026-01-15",
+        source: "test source",
+        verifiedOn: "2026-02-01",
+        tasks: [],
+        skills: {
+          EO: {
+            scoreMax: 20,
+            nclcTable: [
+              { nclc: 10, minScore: 16, maxScore: 20 },
+              { nclc: 9, minScore: 14, maxScore: 15 },
+            ],
+          },
+        },
+      },
+    ]);
+  });
+
+  it("reads tasks", () => {
+    const result = load([
+      document({
+        tasks: [{ code: "TCF_EO_T2", skill: "EO", preparation_seconds: 120, duration_seconds: 210 }],
+      }),
+    ]);
+    expect(result.ok && result.value.all()[0]?.tasks).toEqual([
+      { code: "TCF_EO_T2", skill: "EO", preparationSeconds: 120, durationSeconds: 210 },
+    ]);
+  });
+
+  it.each(["staging", "production"] as const)(
+    "refuses unverified specs in %s, naming every one",
+    (appEnv) => {
+      const result = load(
+        [
+          document({ verified_on: null }),
+          document({ version: "2027-02", verified_on: "2027-02-10" }),
+          document({ exam: "TEF_CANADA", verified_on: null }),
+        ],
+        appEnv,
+      );
+
+      expect(result).toEqual({
+        ok: false,
+        error: {
+          kind: "unverified",
+          specs: [
+            { exam: "TCF_CANADA", version: "2026-01" },
+            { exam: "TEF_CANADA", version: "2026-01" },
+          ],
+        },
+      });
+      if (!result.ok) {
+        expect(describeLoadError(result.error)).toBe(
+          "spécification non vérifiée : TCF_CANADA 2026-01\nspécification non vérifiée : TEF_CANADA 2026-01",
+        );
+      }
+    },
+  );
+
+  it.each([
+    ["an unknown exam", { exam: "DELF" }],
+    ["a missing source", { source: undefined }],
+    ["a malformed date", { effective_from: "15/01/2026" }],
+    ["a level outside 1–12", { skills: { EO: { score_max: 20, nclc: [{ nclc: 13, min: 0, max: 20 }] } } }],
+    ["a decimal bound", { skills: { EO: { score_max: 20, nclc: [{ nclc: 9, min: 0.5, max: 20 }] } } }],
+    ["min above max", { skills: { EO: { score_max: 20, nclc: [{ nclc: 9, min: 15, max: 14 }] } } }],
+    ["an unknown skill", { skills: { XX: { score_max: 20, nclc: [{ nclc: 9, min: 0, max: 20 }] } } }],
+    ["an unknown field", { verifed_on: null }],
+  ])("refuses a document with %s", (_case, overrides) => {
+    const result = load([document(overrides)]);
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.kind).toBe("invalid_document");
+      expect(describeLoadError(result.error)).toMatch(/^spécification illisible n° 1 : /);
+    }
+  });
+});
