@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseDuree, parseMontant, parseNclc, parsePlage, parseTelephone } from "./parameters";
+import { appEnvSetting, parseDuree, parseMontant, parseNclc, parsePlage, parseTelephone } from "./parameters";
 
 describe("{montant}", () => {
   it.each([
@@ -66,5 +66,19 @@ describe("{téléphone}", () => {
 
   it("rejects other shapes", () => {
     expect(() => parseTelephone("12 34")).toThrow(/Unrecognised phone number/);
+  });
+});
+
+describe("appEnvSetting", () => {
+  it("maps the French environment names to APP_ENV", () => {
+    expect(appEnvSetting("développement")).toBe("local");
+    expect(appEnvSetting("préproduction")).toBe("staging");
+    expect(appEnvSetting("production")).toBe("production");
+  });
+
+  it("passes any other value through unchanged", () => {
+    expect(appEnvSetting("")).toBe("");
+    expect(appEnvSetting("Production")).toBe("Production");
+    expect(appEnvSetting("recette")).toBe("recette");
   });
 });

@@ -52,6 +52,7 @@
 | `services/audio-ml` | Python | `POST /features` (speech rate, articulation rate, pause ratio, fillers, STT confidence stats), `POST /recitation/signals` (adaptation gap, cross-attempt repetition, template similarity via pgvector), `POST /embeddings` (open multilingual model self-hosted in the service, ADR-0012), offline calibration fitting | Postgres (read), R2 (read audio) |
 | `packages/domain` | TS | entities, rules, use cases, ports | exam-specs only |
 | `packages/contracts` | TS | generated client from audio-ml OpenAPI | — |
+| `packages/config` | TS | reads and checks the configuration once at startup (`APP_ENV`, then the keys below); a missing or unknown `APP_ENV` refuses to start | domain types |
 
 Dependency rule enforced by ESLint: `packages/domain` imports nothing but `exam-specs` types. Python never writes
 domain decisions to the database: it returns signals; TS use cases decide.

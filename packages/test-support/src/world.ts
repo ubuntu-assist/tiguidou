@@ -1,6 +1,7 @@
 import { World } from "@cucumber/cucumber";
 
-import type { Country } from "@tiguidou/domain";
+import type { Config, ConfigError } from "@tiguidou/config";
+import type { Country, Result } from "@tiguidou/domain";
 
 import { FakeClock } from "./fakes/clock";
 
@@ -12,4 +13,8 @@ export class TiguidouWorld extends World {
   readonly clock = new FakeClock();
   /** Country of the candidate the scenario is about; sets the currency of {montant}. */
   candidateCountry: Country | undefined;
+  /** APP_ENV as the scenario set it (« l'environnement "…" »); undefined when no step set it. */
+  appEnvSetting: string | undefined;
+  /** Outcome of the last « le système démarre ». */
+  startup: Result<Config, ConfigError> | undefined;
 }

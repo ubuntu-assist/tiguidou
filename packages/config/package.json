@@ -1,0 +1,18 @@
+{
+  "name": "@tiguidou/config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Startup configuration: APP_ENV and, later, the thresholds of docs/03, read and checked once",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run"
+  },
+  "dependencies": {
+    "@tiguidou/domain": "workspace:*"
+  }
+}

@@ -230,6 +230,12 @@ importers:
 
   packages/ai: {}
 
+  packages/config:
+    dependencies:
+      '@tiguidou/domain':
+        specifier: workspace:*
+        version: link:../domain
+
   packages/contracts:
     dependencies:
       openapi-fetch:
@@ -260,6 +266,9 @@ importers:
       '@cucumber/messages':
         specifier: 34.2.1
         version: 34.2.1
+      '@tiguidou/config':
+        specifier: workspace:*
+        version: link:../config
       '@tiguidou/domain':
         specifier: workspace:*
         version: link:../domain

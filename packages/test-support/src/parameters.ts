@@ -96,3 +96,17 @@ export function parseTelephone(raw: string): PhoneInput {
     `Unrecognised phone number "${raw}": expected E.164, CM local (9 digits) or CI local (10 digits)`,
   );
 }
+
+const APP_ENV_BY_FRENCH_NAME: Readonly<Record<string, string>> = {
+  développement: "local",
+  préproduction: "staging",
+  production: "production",
+};
+
+/**
+ * The APP_ENV value a scenario means by « l'environnement "<nom>" » (docs/04): the three French names map to
+ * local, staging and production; any other text is passed through unchanged, so a scenario can state a wrong value.
+ */
+export function appEnvSetting(frenchName: string): string {
+  return APP_ENV_BY_FRENCH_NAME[frenchName] ?? frenchName;
+}

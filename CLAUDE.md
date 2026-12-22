@@ -110,6 +110,7 @@ services/examiner-agent/     LiveKit Agents worker: examiner turn loop, timers, 
 services/workflows/          Inngest functions: grading, payments, share cards, verified results, purges
 services/audio-ml/           Python FastAPI: audio features, recitation signals, embeddings, calibration fit
 packages/domain/             entities, value objects, NCLC rules, use cases, ports
+packages/config/             startup configuration (APP_ENV, thresholds), checked once; refuses to start if invalid
 packages/exam-specs/         exam formats + NCLC tables as versioned YAML + loader
 packages/ai/                 prompts (versioned files), Claude client, output schemas, Langfuse tracing
 packages/db/                 Drizzle schema (incl. pgvector), migrations, repositories

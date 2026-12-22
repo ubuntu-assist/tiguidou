@@ -1,0 +1,19 @@
+import { Given, Then, When } from "@cucumber/cucumber";
+import { describeConfigError, loadConfig } from "@tiguidou/config";
+import assert from "node:assert/strict";
+
+import { appEnvSetting } from "../parameters";
+import type { TiguidouWorld } from "../world";
+
+Given("l'environnement {string}", function (this: TiguidouWorld, name: string) {
+  this.appEnvSetting = appEnvSetting(name);
+});
+
+When("le système démarre", function (this: TiguidouWorld) {
+  this.startup = loadConfig({ APP_ENV: this.appEnvSetting });
+});
+
+Then("le démarrage échoue avec le motif {string}", function (this: TiguidouWorld, motif: string) {
+  assert.ok(this.startup?.ok === false, "the system started (or was never started)");
+  assert.equal(describeConfigError(this.startup.error), motif);
+});
