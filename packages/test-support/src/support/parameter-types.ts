@@ -1,6 +1,6 @@
 import { defineParameterType } from "@cucumber/cucumber";
 
-import { parseDuree, parseMontant, parseNclc, parsePlage, parseTelephone } from "../parameters";
+import { parseDuree, parseMontant, parseNclc, parseNote, parsePlage, parseTelephone } from "../parameters";
 import type { TiguidouWorld } from "../world";
 
 // Quoted values ("NCLC 9", "NCLC 8–9", "6 77 12 34 56") match how the feature files are written.
@@ -35,4 +35,10 @@ defineParameterType({
   name: "téléphone",
   regexp: /"(\+?[\d .]{8,20})"/,
   transformer: parseTelephone,
+});
+
+defineParameterType({
+  name: "note",
+  regexp: /\d+(?:,\d+)?/,
+  transformer: parseNote,
 });

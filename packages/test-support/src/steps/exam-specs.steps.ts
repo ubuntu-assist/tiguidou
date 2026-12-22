@@ -1,10 +1,11 @@
 import { type DataTable, Given, Then, When } from "@cucumber/cucumber";
 import { describeConfigError, loadConfig } from "@tiguidou/config";
+import { convertRawScore, type NclcLevel } from "@tiguidou/domain";
 import { describeLoadError, loadExamSpecs } from "@tiguidou/exam-specs";
 import assert from "node:assert/strict";
 
 import { aSpecDocument } from "../builders";
-import { parseExam, parseSkill } from "../parameters";
+import { parseExam, parseNclc, parseNiveau, parseSkill } from "../parameters";
 import type { TiguidouWorld } from "../world";
 
 Given(
@@ -59,9 +60,9 @@ Then("un avertissement {string} est journalisé", function (this: TiguidouWorld,
 });
 
 /** Rows of a « | nclc | min | max | » table, as integers. */
-function nclcRows(table: DataTable): { nclc: number; min: number; max: number }[] {
+function nclcRows(table: DataTable): { nclc: NclcLevel; min: number; max: number }[] {
   return table.hashes().map((row) => ({
-    nclc: integer(row["nclc"]),
+    nclc: parseNclc(row["nclc"] ?? "").level,
     min: integer(row["min"]),
     max: integer(row["max"]),
   }));
@@ -74,3 +75,29 @@ function integer(cell: string | undefined): number {
   }
   return value;
 }
+
+Given(
+  "la table NCLC de test suivante pour {string} en {string}:",
+  function (this: TiguidouWorld, exam: string, skill: string, table: DataTable) {
+    parseExam(exam);
+    parseSkill(skill);
+    this.nclcTable = nclcRows(table).map((row) => ({
+      nclc: row.nclc,
+      minScore: row.min,
+      maxScore: row.max,
+    }));
+  },
+);
+
+When(
+  "je convertis la note brute {note} sur {int}",
+  function (this: TiguidouWorld, note: number, scoreMax: number) {
+    assert.ok(this.nclcTable, "no NCLC table given");
+    this.conversion = convertRawScore({ scoreMax, nclcTable: this.nclcTable }, note);
+  },
+);
+
+Then("le niveau obtenu est {string}", function (this: TiguidouWorld, niveau: string) {
+  assert.ok(this.conversion, "no conversion was made");
+  assert.deepEqual(this.conversion, { ok: true, value: parseNiveau(niveau) });
+});

@@ -1,7 +1,7 @@
 import { World } from "@cucumber/cucumber";
 
 import type { Config, ConfigError } from "@tiguidou/config";
-import type { Country, Result } from "@tiguidou/domain";
+import type { Country, NclcConversion, NclcConversionError, NclcTableRow, Result } from "@tiguidou/domain";
 import type { ExamSpecCatalog, LoadResult } from "@tiguidou/exam-specs";
 
 import { FakeClock } from "./fakes/clock";
@@ -24,4 +24,8 @@ export class TiguidouWorld extends World {
   specLoad: LoadResult<ExamSpecCatalog> | undefined;
   /** Warnings the system logged. */
   readonly warnings: string[] = [];
+  /** The NCLC table a scenario gives directly (« la table NCLC de test suivante… »). */
+  nclcTable: readonly NclcTableRow[] | undefined;
+  /** Outcome of the last raw score conversion. */
+  conversion: Result<NclcConversion, NclcConversionError> | undefined;
 }

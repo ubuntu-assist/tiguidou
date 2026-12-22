@@ -3,7 +3,16 @@
  * step into plain values. Business rules (e.g. phone normalisation) stay in the domain: these parsers only check
  * the shape of what a scenario wrote, and return domain value types.
  */
-import type { Country, Currency, Money, NclcLevel, NclcRange, Skill, TargetExam } from "@tiguidou/domain";
+import type {
+  Country,
+  Currency,
+  Money,
+  NclcConversion,
+  NclcLevel,
+  NclcRange,
+  Skill,
+  TargetExam,
+} from "@tiguidou/domain";
 import { SKILLS, TARGET_EXAMS } from "@tiguidou/exam-specs";
 
 export type { Country, Currency };
@@ -124,4 +133,20 @@ export function parseSkill(name: string): Skill {
   const skill = SKILLS.find((candidate) => candidate === name);
   if (skill === undefined) throw new Error(`Unknown skill: "${name}" (expected ${SKILLS.join(", ")})`);
   return skill;
+}
+
+/** A raw score with a French decimal comma: "14", "13,5". */
+export function parseNote(text: string): number {
+  if (!/^\d+(?:,\d+)?$/.test(text))
+    throw new Error(`Invalid raw score: "${text}" (expected e.g. 14 or 13,5)`);
+  return Number(text.replace(",", "."));
+}
+
+/** "NCLC 9" or "sous NCLC 7" (a score under the table's lowest level), as a conversion result. */
+export function parseNiveau(text: string): NclcConversion {
+  const below = /^sous NCLC (\d{1,2})$/.exec(text);
+  if (below?.[1] !== undefined) return { kind: "below", lowest: toNclcLevel(below[1]) };
+  const level = /^NCLC (\d{1,2})$/.exec(text);
+  if (level?.[1] !== undefined) return { kind: "level", nclc: toNclcLevel(level[1]) };
+  throw new Error(`Invalid level: "${text}" (expected "NCLC n" or "sous NCLC n")`);
 }

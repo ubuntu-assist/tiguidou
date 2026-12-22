@@ -6,6 +6,8 @@ import {
   parseExam,
   parseMontant,
   parseNclc,
+  parseNiveau,
+  parseNote,
   parsePlage,
   parseSkill,
   parseTelephone,
@@ -104,5 +106,29 @@ describe("parseSkill", () => {
   it("accepts the four skills and refuses anything else", () => {
     expect(["CO", "CE", "EO", "EE"].map(parseSkill)).toEqual(["CO", "CE", "EO", "EE"]);
     expect(() => parseSkill("eo")).toThrow(/Unknown skill/);
+  });
+});
+
+describe("parseNote", () => {
+  it("reads integers and French decimals", () => {
+    expect(parseNote("14")).toBe(14);
+    expect(parseNote("13,5")).toBe(13.5);
+  });
+
+  it("refuses a dot or anything else", () => {
+    expect(() => parseNote("13.5")).toThrow(/Invalid raw score/);
+    expect(() => parseNote("-1")).toThrow(/Invalid raw score/);
+  });
+});
+
+describe("parseNiveau", () => {
+  it("reads a level and a « sous NCLC » result", () => {
+    expect(parseNiveau("NCLC 10")).toEqual({ kind: "level", nclc: 10 });
+    expect(parseNiveau("sous NCLC 7")).toEqual({ kind: "below", lowest: 7 });
+  });
+
+  it("refuses anything else", () => {
+    expect(() => parseNiveau("NCLC 13")).toThrow(/Invalid NCLC level/);
+    expect(() => parseNiveau("B2")).toThrow(/Invalid level/);
   });
 });
