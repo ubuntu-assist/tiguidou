@@ -82,7 +82,7 @@ type SpecDocument = z.infer<typeof documentSchema>;
 
 /**
  * Checks parsed spec documents (YAML, see ./yaml) and applies the environment rule: staging and production refuse
- * any spec without a verification date (docs/02).
+ * any spec without a verification date; local and test load it with a warning (docs/02).
  */
 export function loadExamSpecs(
   documents: readonly unknown[],
@@ -103,6 +103,11 @@ export function loadExamSpecs(
       ok: false,
       error: { kind: "unverified", specs: unverified.map(({ exam, version }) => ({ exam, version })) },
     };
+  }
+  for (const spec of unverified) {
+    options.warn(
+      `spécification non vérifiée : ${spec.exam} ${spec.version} (acceptée en environnement ${options.appEnv})`,
+    );
   }
   return { ok: true, value: new ExamSpecCatalog(specs) };
 }

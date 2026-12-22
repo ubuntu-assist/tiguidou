@@ -27,3 +27,18 @@ Then("le chargement échoue avec le motif {string}", function (this: TiguidouWor
   assert.ok(this.specLoad?.ok === false, "the specs loaded (or were never loaded)");
   assert.equal(describeLoadError(this.specLoad.error), motif);
 });
+
+Then("le chargement réussit", function (this: TiguidouWorld) {
+  assert.ok(this.specLoad, "the specs were never loaded");
+  assert.ok(
+    this.specLoad.ok,
+    this.specLoad.ok ? "" : `loading failed: ${describeLoadError(this.specLoad.error)}`,
+  );
+});
+
+Then("un avertissement {string} est journalisé", function (this: TiguidouWorld, warning: string) {
+  assert.ok(
+    this.warnings.some((logged) => logged.includes(warning)),
+    `no warning containing "${warning}" in ${JSON.stringify(this.warnings)}`,
+  );
+});

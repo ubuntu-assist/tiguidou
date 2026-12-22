@@ -57,7 +57,6 @@ exam-specs.feature: Choix de la version de spécification selon la date de débu
 exam-specs.feature: Conversion d'une note brute en NCLC
 exam-specs.feature: Refus d'une table NCLC avec un trou ou un chevauchement, même en développement
 exam-specs.feature: Une note brute décimale est arrondie à l'entier le plus proche avant la conversion
-exam-specs.feature: Une spécification non vérifiée reste utilisable en développement avec un avertissement
 examinateur-oral-tcf.feature: Audio de mauvaise qualité
 examinateur-oral-tcf.feature: Bascule en mode tour par tour
 examinateur-oral-tcf.feature: Critères évalués selon la tâche

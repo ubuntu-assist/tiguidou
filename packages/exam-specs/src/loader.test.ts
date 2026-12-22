@@ -92,6 +92,31 @@ describe("loadExamSpecs", () => {
     },
   );
 
+  it.each(["local", "test"] as const)("loads unverified specs in %s with one warning each", (appEnv) => {
+    const warnings: string[] = [];
+    const result = load(
+      [
+        document({ verified_on: null }),
+        document({ version: "2027-02" }),
+        document({ version: "2028-01", verified_on: null }),
+      ],
+      appEnv,
+      warnings,
+    );
+
+    expect(result.ok && result.value.all()).toHaveLength(3);
+    expect(warnings).toEqual([
+      `spécification non vérifiée : TCF_CANADA 2026-01 (acceptée en environnement ${appEnv})`,
+      `spécification non vérifiée : TCF_CANADA 2028-01 (acceptée en environnement ${appEnv})`,
+    ]);
+  });
+
+  it("does not warn about verified specs", () => {
+    const warnings: string[] = [];
+    load([document()], "local", warnings);
+    expect(warnings).toEqual([]);
+  });
+
   it.each([
     ["an unknown exam", { exam: "DELF" }],
     ["a missing source", { source: undefined }],
