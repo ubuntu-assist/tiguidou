@@ -2,7 +2,10 @@ import { World } from "@cucumber/cucumber";
 
 import type { Config, ConfigError } from "@tiguidou/config";
 import type {
+  AttemptId,
   Country,
+  EvaluationReport,
+  EvaluationReportError,
   ExamSpec,
   NclcConversion,
   NclcConversionError,
@@ -13,6 +16,7 @@ import type {
 import type { ExamSpecCatalog, LoadResult } from "@tiguidou/exam-specs";
 
 import { FakeClock } from "./fakes/clock";
+import { InMemoryEvaluationRepository } from "./fakes/repositories";
 
 /**
  * Shared state of one scenario (docs/04 § Step definitions): the clock, and later the fakes, repositories,
@@ -38,4 +42,9 @@ export class TiguidouWorld extends World {
   conversion: Result<NclcConversion, NclcConversionError> | undefined;
   /** Spec version chosen for the last attempt started (« une passation … commence le … »). */
   specChoice: Result<ExamSpec, SpecChoiceError> | undefined;
+  readonly evaluations = new InMemoryEvaluationRepository();
+  /** The attempt whose evaluation the scenario is about. */
+  evaluatedAttemptId: AttemptId | undefined;
+  /** The last report generated or consulted. */
+  report: Result<EvaluationReport, EvaluationReportError> | undefined;
 }

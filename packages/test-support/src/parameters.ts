@@ -4,6 +4,7 @@
  * the shape of what a scenario wrote, and return domain value types.
  */
 import type {
+  Confidence,
   Country,
   Currency,
   Money,
@@ -149,4 +150,18 @@ export function parseNiveau(text: string): NclcConversion {
   const level = /^NCLC (\d{1,2})$/.exec(text);
   if (level?.[1] !== undefined) return { kind: "level", nclc: toNclcLevel(level[1]) };
   throw new Error(`Invalid level: "${text}" (expected "NCLC n" or "sous NCLC n")`);
+}
+
+const CONFIDENCE_BY_LABEL: Readonly<Record<string, Confidence>> = {
+  indicative: "indicative",
+  faible: "low",
+  moyenne: "medium",
+  élevée: "high",
+};
+
+/** The confidence labels of the report (docs/12): "indicative", "faible", "moyenne", "élevée". */
+export function parseConfiance(label: string): Confidence {
+  const confidence = CONFIDENCE_BY_LABEL[label];
+  if (confidence === undefined) throw new Error(`Unknown confidence label: "${label}"`);
+  return confidence;
 }

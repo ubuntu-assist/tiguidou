@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   appEnvSetting,
+  parseConfiance,
   parseDuree,
   parseExam,
   parseMontant,
@@ -130,5 +131,17 @@ describe("parseNiveau", () => {
   it("refuses anything else", () => {
     expect(() => parseNiveau("NCLC 13")).toThrow(/Invalid NCLC level/);
     expect(() => parseNiveau("B2")).toThrow(/Invalid level/);
+  });
+});
+
+describe("parseConfiance", () => {
+  it("reads the four confidence labels", () => {
+    expect(["indicative", "faible", "moyenne", "élevée"].map(parseConfiance)).toEqual([
+      "indicative",
+      "low",
+      "medium",
+      "high",
+    ]);
+    expect(() => parseConfiance("forte")).toThrow(/Unknown confidence label/);
   });
 });
