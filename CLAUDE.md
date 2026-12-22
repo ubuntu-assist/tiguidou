@@ -90,13 +90,13 @@ pnpm test:e2e              # playwright-bdd (@ui)
 pnpm test:all              # everything above
 pnpm test:contract         # real provider sandboxes (needs secrets; never in default CI)
 pnpm eval -- --prompt grader.oral.v1 --set oral-tcf     # runs the Python eval runner
-pnpm contracts:gen         # regenerate TS types from the audio-ml OpenAPI schema
+pnpm contracts:gen         # audio-ml OpenAPI → packages/contracts typed client; commit it (CI fails if stale)
 pnpm lint && pnpm typecheck  # includes ruff + pyright for Python
 pnpm db:migrate
 ```
 If a command does not exist yet, create it as part of the current task and list it here. Commands not implemented
 yet are stubs (`scripts/stub.mjs`): they print `[stub] … nothing was run` and exit 0, or exit 1 when `FAIL_ON_STUB=1` (set in the CI
-bdd steps since Prompt 0.3). Today: `test:e2e`, `test:contract`, `eval`, `contracts:gen`, `db:migrate`. `pnpm format` runs Prettier.
+bdd steps since Prompt 0.3). Today: `test:e2e`, `test:contract`, `eval`, `db:migrate`. `pnpm format` runs Prettier.
 Versions are pinned exactly (package.json, pyproject.toml, docker-compose.yml; CI actions by full commit SHA
 with the version as a comment); TypeScript stays on 6.0.x
 until typescript-eslint supports 7.

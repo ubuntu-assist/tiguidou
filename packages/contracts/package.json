@@ -8,8 +8,15 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "gen": "uv run --project ../../services/audio-ml --locked python -m audio_ml.openapi openapi.json && openapi-typescript openapi.json --output src/generated/schema.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run"
+  },
+  "dependencies": {
+    "openapi-fetch": "0.17.0"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0"
   }
 }

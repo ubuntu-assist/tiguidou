@@ -14,6 +14,10 @@ numpy, scikit-learn, scipy) has no real TypeScript equivalent.
 - Calibration: Python **fits** mappings offline and exports versioned JSON; the TS domain **applies** them.
 - Contract: FastAPI's OpenAPI schema → `packages/contracts` generated TS client (`pnpm contracts:gen`); CI fails if
   the generated client is out of date.
+  Tooling (2026-12-22): `python -m audio_ml.openapi` writes the schema with sorted keys to
+  `packages/contracts/openapi.json`; `openapi-typescript` turns it into `src/generated/schema.ts`; the client is
+  `openapi-fetch` (a thin typed wrapper over `fetch`). Both are pinned; `openapi-typescript` 7.13 declares a peer
+  dependency on TypeScript 5 but runs on our 6.0.x (checked on adoption).
 - Evals (`evals/`) are Python and share code with the service.
 - Embeddings are computed in this service with a self-hosted open model (ADR-0012).
 

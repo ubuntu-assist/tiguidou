@@ -20,7 +20,7 @@
     "test:all": "pnpm test:unit && pnpm test:bdd && pnpm test:bdd:py && pnpm test:e2e",
     "test:contract": "node scripts/stub.mjs test:contract \"provider contract tests (real adapters)\"",
     "eval": "node scripts/stub.mjs eval \"Python eval runner (M3)\"",
-    "contracts:gen": "node scripts/stub.mjs contracts:gen \"OpenAPI → packages/contracts (Prompt 0.4)\"",
+    "contracts:gen": "pnpm --filter @tiguidou/contracts run gen",
     "db:migrate": "node scripts/stub.mjs db:migrate \"Drizzle migrations (first feature that persists data)\"",
     "format": "prettier --write ."
   },

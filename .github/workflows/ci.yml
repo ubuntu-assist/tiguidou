@@ -41,6 +41,18 @@ jobs:
           pnpm install --frozen-lockfile
           uv sync --project services/audio-ml --locked
 
+      - name: Generated audio-ml client is up to date
+        env:
+          FAIL_ON_STUB: "1"
+        run: |
+          pnpm contracts:gen
+          if [ -n "$(git status --porcelain -- packages/contracts)" ]; then
+            git status --short -- packages/contracts
+            git --no-pager diff -- packages/contracts
+            echo "::error::packages/contracts is stale: run 'pnpm contracts:gen' and commit the result."
+            exit 1
+          fi
+
       - name: Lint (ESLint, Prettier, ruff)
         run: pnpm lint
 
