@@ -7,11 +7,7 @@ anti-recitation.feature: Répétition d'une même réponse d'une séance à l'au
 anti-recitation.feature: Section spontanéité dans le rapport
 auth-telephone.feature: Aucun compte sans code confirmé
 auth-telephone.feature: Connexion avec un numéro déjà connu
-auth-telephone.feature: Le renvoi par SMS compte comme une nouvelle demande
 auth-telephone.feature: Première connexion avec un numéro inconnu
-auth-telephone.feature: Trop de codes demandés depuis une même connexion internet
-auth-telephone.feature: Trop de codes demandés pour un même numéro
-auth-telephone.feature: Une connexion internet partagée reste utilisable sous la limite
 conformite.feature: Estimation avec une correspondance de calibration provisoire
 conformite.feature: La suppression du compte efface aussi les enregistrements gardés pour la calibration
 conformite.feature: Suppression du compte

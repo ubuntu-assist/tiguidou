@@ -9,6 +9,7 @@ import {
   type Country,
   describeRequestCodeError,
   describeVerifyCodeError,
+  formatTime,
   normalisePhoneNumber,
   type OtpChannel,
   type PhoneE164,
@@ -105,6 +106,14 @@ Given(
   },
 );
 
+Given(
+  "les demandes de code sont limitées à {int} par numéro et à {int} par connexion internet, par heure",
+  function (this: TiguidouWorld, perPhone: number, perConnection: number) {
+    this.settings["OTP_MAX_PER_PHONE_PER_HOUR"] = String(perPhone);
+    this.settings["OTP_MAX_PER_IP_PER_HOUR"] = String(perConnection);
+  },
+);
+
 // ── Requesting a code ────────────────────────────────────────────────────────
 
 When("{word} demande un code de connexion", async function (this: TiguidouWorld, name: string) {
@@ -182,6 +191,62 @@ Then(/^on lui indique « (.+) »$/, function (this: TiguidouWorld, expected: str
   assert.equal(this.authMessage, expected);
 });
 
+Given(
+  /^(\S+) a demandé (\d+) codes de connexion entre (\d{1,2} h \d{2}) et (\d{1,2} h \d{2})$/,
+  async function (this: TiguidouWorld, name: string, count: string, from: string, to: string) {
+    this.currentPerson = name;
+    const country = person(this).country;
+    const start = new Date(localInstant(SCENARIO_DAY, from, country)).getTime();
+    const end = new Date(localInstant(SCENARIO_DAY, to, country)).getTime();
+    const n = Number(count);
+    for (let i = 0; i < n; i += 1) {
+      // Evenly spread, first at the start and last at the end.
+      this.clock.set(new Date(n === 1 ? start : start + ((end - start) * i) / (n - 1)).toISOString());
+      await requestCode(this, name);
+      assert.ok(this.codeRequest?.ok, `code ${String(i + 1)} was not sent`);
+    }
+  },
+);
+
+When(
+  /^elle demande un quatrième code à (\d{1,2} h \d{2})$/,
+  async function (this: TiguidouWorld, time: string) {
+    assert.equal(this.otp.codesSentTo(person(this).phone).length, 3, "she has not received three codes");
+    at(this, time);
+    await requestCode(this);
+  },
+);
+
+Then(
+  /^on lui indique qu'elle pourra en redemander un à (\d{1,2} h \d{2})$/,
+  function (this: TiguidouWorld, time: string) {
+    assert.ok(this.codeRequest?.ok === false, "the request was accepted");
+    const { error } = this.codeRequest;
+    assert.ok(error.kind === "phone_limit", `refused for another reason: ${error.kind}`);
+    assert.equal(formatTime(error.retryAt, person(this).country), time);
+    assert.ok(
+      this.authMessage?.includes(time),
+      `the message does not give the time: ${this.authMessage ?? ""}`,
+    );
+  },
+);
+
+Given(
+  /^(\d+) codes ont été demandés dans la dernière heure depuis la connexion internet d'(\S+) pour d'autres numéros$/,
+  async function (this: TiguidouWorld, count: string, name: string) {
+    const { connection } = person(this, name);
+    const halfAnHourAgo = new Date(this.clock.now().getTime() - 30 * 60_000);
+    for (let i = 0; i < Number(count); i += 1) {
+      await this.otpRequests.record({
+        phone: `+2376${String(i).padStart(8, "0")}` as PhoneE164,
+        connection,
+        channel: "whatsapp",
+        at: halfAnHourAgo,
+      });
+    }
+  },
+);
+
 // ── WhatsApp delivery failure ────────────────────────────────────────────────
 
 Given("le numéro d'Aïcha ne peut pas recevoir de message WhatsApp", function (this: TiguidouWorld) {
@@ -192,6 +257,11 @@ Given("la livraison WhatsApp du code d'Aïcha a échoué", async function (this:
   this.otp.willFailOn("whatsapp");
   await requestCode(this, "Aïcha");
   assert.equal(this.codeRequest?.ok === false && this.codeRequest.error.kind, "undeliverable");
+});
+
+Given("la livraison WhatsApp du dernier code a échoué", function (this: TiguidouWorld) {
+  // Delivery failures are reported at sending time: from now on WhatsApp cannot deliver to her.
+  this.otp.willFailOn("whatsapp");
 });
 
 Then(/^on lui propose « (.+) »$/, function (this: TiguidouWorld, offer: string) {
