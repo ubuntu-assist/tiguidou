@@ -18,8 +18,9 @@ import {
 } from "@tiguidou/domain";
 import assert from "node:assert/strict";
 
+import { aCandidate } from "../builders";
 import { DEFAULT_SCENARIO_INSTANT } from "../fakes/clock";
-import { localInstant, parseDelai } from "../parameters";
+import { localInstant, parseCountryPhrase, parseDelai } from "../parameters";
 import type { TiguidouWorld } from "../world";
 
 // Cucumber passes null for an optional group that did not match.
@@ -365,3 +366,60 @@ Then(
     assert.ok(this.codeRequest.ok, `still locked after ${String(minutes)} minutes`);
   },
 );
+
+// ── Account created at the first confirmed sign-in ───────────────────────────
+
+Given(/^aucun compte n'existe pour le numéro d'(\S+)$/, async function (this: TiguidouWorld, name: string) {
+  assert.equal(await this.candidates.findByPhone(person(this, name).phone), null);
+});
+
+Given(/^(\S+) a déjà un compte$/, async function (this: TiguidouWorld, name: string) {
+  const { phone, country } = person(this, name);
+  await this.candidates.save(aCandidate({ phone, country }));
+});
+
+When("elle ne saisit pas le code", function (this: TiguidouWorld) {
+  assert.ok(this.codeRequest?.ok, "no code was sent");
+});
+
+Then(
+  /^un compte candidat est créé pour le numéro "([^"]+)" (au Cameroun|en Côte d'Ivoire)$/,
+  async function (this: TiguidouWorld, phone: string, where: string) {
+    const candidate = await this.candidates.findByPhone(phone as PhoneE164);
+    assert.ok(candidate, `no account for ${phone}`);
+    assert.equal(candidate.country, parseCountryPhrase(where));
+    assert.ok(this.signIn?.ok && this.signIn.value.accountCreated, "the sign-in did not create the account");
+    assert.equal(this.signIn.value.candidateId, candidate.id);
+  },
+);
+
+Then(
+  "son nom, son examen visé et son objectif NCLC restent à renseigner",
+  async function (this: TiguidouWorld) {
+    const candidate = await this.candidates.findByPhone(person(this).phone);
+    assert.ok(candidate, "no account");
+    assert.deepEqual(
+      {
+        displayName: candidate.displayName,
+        targetExam: candidate.targetExam,
+        targetNclc: candidate.targetNclc,
+      },
+      { displayName: null, targetExam: null, targetNclc: null },
+    );
+  },
+);
+
+Then("aucun compte n'est créé", function (this: TiguidouWorld) {
+  assert.deepEqual(this.candidates.all(), []);
+});
+
+Then("elle est connectée à son compte existant", async function (this: TiguidouWorld) {
+  const existing = await this.candidates.findByPhone(person(this).phone);
+  assert.ok(existing, "she has no account");
+  assert.ok(this.signIn?.ok, `sign-in refused: ${this.authMessage ?? ""}`);
+  assert.deepEqual(this.signIn.value, { candidateId: existing.id, accountCreated: false });
+});
+
+Then("aucun nouveau compte n'est créé", function (this: TiguidouWorld) {
+  assert.equal(this.candidates.all().length, 1);
+});

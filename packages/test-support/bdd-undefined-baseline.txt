@@ -5,9 +5,6 @@ anti-recitation.feature: Pas de relance spéciale sous le seuil
 anti-recitation.feature: Relance spontanée après un passage récité
 anti-recitation.feature: Répétition d'une même réponse d'une séance à l'autre
 anti-recitation.feature: Section spontanéité dans le rapport
-auth-telephone.feature: Aucun compte sans code confirmé
-auth-telephone.feature: Connexion avec un numéro déjà connu
-auth-telephone.feature: Première connexion avec un numéro inconnu
 conformite.feature: Estimation avec une correspondance de calibration provisoire
 conformite.feature: La suppression du compte efface aussi les enregistrements gardés pour la calibration
 conformite.feature: Suppression du compte

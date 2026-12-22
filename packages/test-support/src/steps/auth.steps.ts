@@ -1,20 +1,14 @@
 import { Given, Then, When } from "@cucumber/cucumber";
-import { type Country, describePhoneNumberError, normalisePhoneNumber } from "@tiguidou/domain";
+import { describePhoneNumberError, normalisePhoneNumber } from "@tiguidou/domain";
 import assert from "node:assert/strict";
 
+import { parseCountryPhrase } from "../parameters";
 import type { TiguidouWorld } from "../world";
-
-const COUNTRY_BY_FRENCH_NAME: Readonly<Record<string, Country>> = {
-  "au Cameroun": "CM",
-  "en Côte d'Ivoire": "CI",
-};
 
 Given(
   /^(?:qu')?(\S+) a le numéro "([^"]*)" (au Cameroun|en Côte d'Ivoire)$/,
   function (this: TiguidouWorld, name: string, raw: string, where: string) {
-    const country = COUNTRY_BY_FRENCH_NAME[where];
-    assert.ok(country, `unknown country « ${where} »`);
-    this.people.set(name, { raw, country });
+    this.people.set(name, { raw, country: parseCountryPhrase(where) });
   },
 );
 

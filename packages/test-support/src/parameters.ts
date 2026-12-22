@@ -110,6 +110,15 @@ export function parseDelai(text: string): number {
   }, 0);
 }
 
+const COUNTRY_PHRASES: Readonly<Record<string, Country>> = { "au Cameroun": "CM", "en Côte d'Ivoire": "CI" };
+
+/** « au Cameroun », « en Côte d'Ivoire » as steps write the launch countries. */
+export function parseCountryPhrase(phrase: string): Country {
+  const country = COUNTRY_PHRASES[phrase];
+  if (country === undefined) throw new Error(`Unknown country phrase: « ${phrase} »`);
+  return country;
+}
+
 /** UTC offset of each launch country's time zone (Africa/Douala UTC+1, Africa/Abidjan UTC+0, no daylight saving). */
 const UTC_OFFSETS: Readonly<Record<Country, string>> = { CM: "+01:00", CI: "+00:00" };
 

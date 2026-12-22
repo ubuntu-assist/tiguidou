@@ -4,6 +4,7 @@ import {
   appEnvSetting,
   localInstant,
   parseConfiance,
+  parseCountryPhrase,
   parseDelai,
   parseDuree,
   parseExam,
@@ -171,5 +172,13 @@ describe("localInstant", () => {
 
   it.each(["9h20", "9 h 2", "24 h 00", "9 h 60"])("refuses %j", (time) => {
     expect(() => localInstant("2027-03-01", time, "CM")).toThrow();
+  });
+});
+
+describe("parseCountryPhrase", () => {
+  it("reads the launch countries", () => {
+    expect(parseCountryPhrase("au Cameroun")).toBe("CM");
+    expect(parseCountryPhrase("en Côte d'Ivoire")).toBe("CI");
+    expect(() => parseCountryPhrase("au Sénégal")).toThrow();
   });
 });
