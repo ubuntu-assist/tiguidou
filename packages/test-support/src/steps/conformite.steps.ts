@@ -1,5 +1,11 @@
 import { Given, Then, When } from "@cucumber/cucumber";
-import { type EvaluationReport, getEvaluationReport, type NclcRange } from "@tiguidou/domain";
+import { IMMIGRATION_ADVICE_PHRASES } from "@tiguidou/config";
+import {
+  checkCandidateText,
+  type EvaluationReport,
+  getEvaluationReport,
+  type NclcRange,
+} from "@tiguidou/domain";
 import assert from "node:assert/strict";
 
 import { anEvaluation } from "../builders";
@@ -64,6 +70,15 @@ Then(/^le rapport indique « (.+) »$/, function (this: TiguidouWorld, text: str
 
 Then("le rapport propose de refaire la tâche pour affiner l'estimation", function (this: TiguidouWorld) {
   assert.ok(currentReport(this).offers.includes("redo_task"), "the report does not offer to redo the task");
+});
+
+When("un texte destiné aux candidats contient {string}", function (this: TiguidouWorld, text: string) {
+  this.contentCheck = checkCandidateText(text, { immigrationAdvicePhrases: IMMIGRATION_ADVICE_PHRASES });
+});
+
+Then("la vérification de contenu le rejette", function (this: TiguidouWorld) {
+  assert.ok(this.contentCheck, "no text was checked");
+  assert.equal(this.contentCheck.ok, false, "the content check accepted the text");
 });
 
 function currentReport(world: TiguidouWorld): EvaluationReport {

@@ -15,3 +15,5 @@ export {
   TOO_UNCERTAIN,
 } from "./report/evaluation-report";
 export type { EvaluationReport, EvaluationReportError } from "./report/evaluation-report";
+export { checkCandidateText } from "./content/check";
+export type { ContentCheckError, ContentPolicy } from "./content/check";

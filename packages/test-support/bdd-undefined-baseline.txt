@@ -17,7 +17,6 @@ conformite.feature: Estimation avec une correspondance de calibration provisoire
 conformite.feature: La suppression du compte efface aussi les enregistrements gardés pour la calibration
 conformite.feature: Les mentions obligatoires passent la vérification
 conformite.feature: Refus du consentement
-conformite.feature: Rejet des formulations interdites dans les textes publiés
 conformite.feature: Suppression du compte
 conformite.feature: Un refus n'est pas définitif : le consentement est redemandé à la tâche orale suivante
 consentements.feature: Accepter l'un n'accepte pas l'autre

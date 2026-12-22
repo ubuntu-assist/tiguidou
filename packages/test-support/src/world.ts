@@ -3,6 +3,7 @@ import { World } from "@cucumber/cucumber";
 import type { Config, ConfigError } from "@tiguidou/config";
 import type {
   AttemptId,
+  ContentCheckError,
   Country,
   EvaluationReport,
   EvaluationReportError,
@@ -47,4 +48,6 @@ export class TiguidouWorld extends World {
   evaluatedAttemptId: AttemptId | undefined;
   /** The last report generated or consulted. */
   report: Result<EvaluationReport, EvaluationReportError> | undefined;
+  /** Outcome of the last content check. */
+  contentCheck: Result<void, ContentCheckError> | undefined;
 }
