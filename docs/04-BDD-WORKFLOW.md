@@ -24,7 +24,7 @@ Discovery (human + Claude)          Formulation                 Automation
 |---|---|---|---|---|
 | Domain/API (TS) | `@cucumber/cucumber` | use cases, BFF handlers, workflow functions + fakes | default | business rules, money, entitlements, scoring, examiner loop logic |
 | Python service | `pytest-bdd` | audio-ml functions/endpoints with fixtures (short reference audio clips, fake DB) | `@py` | audio features, recitation signals, calibration fitting |
-| UI web | `playwright-bdd` | running web app with fake adapters | `@ui` | critical journeys only |
+| UI web | `playwright-bdd` (`apps/web/playwright.config.ts`, 360 px, fr-CM, Africa/Douala) | running web app with fake adapters | `@ui` | critical journeys only |
 | UI mobile | Maestro flows (later, M9) | Expo dev build with fakes | `@mobile` | oral session and offline packs on Android |
 
 One scenario is bound in **one** language (`@py` → Python, otherwise TypeScript); `@ui`/`@mobile` scenarios

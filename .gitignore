@@ -3,6 +3,10 @@ node_modules/
 dist/
 .next/
 coverage/
+# playwright-bdd / Playwright output
+.features-gen/
+playwright-report/
+test-results/
 *.tsbuildinfo
 .env
 .env.*

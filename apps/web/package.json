@@ -11,5 +11,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "playwright-bdd": "10.0.0"
   }
 }
