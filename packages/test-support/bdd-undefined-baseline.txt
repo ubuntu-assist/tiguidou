@@ -14,7 +14,6 @@ auth-telephone.feature: Trop de codes demandés pour un même numéro
 auth-telephone.feature: Trop de tentatives
 conformite.feature: Estimation avec une correspondance de calibration provisoire
 conformite.feature: La suppression du compte efface aussi les enregistrements gardés pour la calibration
-conformite.feature: Refus du consentement
 conformite.feature: Suppression du compte
 conformite.feature: Un refus n'est pas définitif : le consentement est redemandé à la tâche orale suivante
 consentements.feature: Accepter l'un n'accepte pas l'autre

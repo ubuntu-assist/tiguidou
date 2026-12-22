@@ -1,5 +1,5 @@
 import { Given, Then, When } from "@cucumber/cucumber";
-import { startOralAttempt } from "@tiguidou/domain";
+import { declineVoiceConsent, startOralAttempt } from "@tiguidou/domain";
 import assert from "node:assert/strict";
 
 import { aCandidate } from "../builders";
@@ -42,4 +42,23 @@ Then(
 
 Then("aucun enregistrement ne commence avant son accord", function (this: TiguidouWorld) {
   assert.deepEqual(this.voiceRooms.created, [], "a recording room was created");
+});
+
+Given("le texte de consentement est présenté à Aïcha", async function (this: TiguidouWorld) {
+  await startOralTask.call(this);
+  assert.equal(this.oralStart?.kind, "consent_required");
+});
+
+When("elle refuse l'enregistrement de sa voix", function (this: TiguidouWorld) {
+  this.consentDeclined = declineVoiceConsent();
+});
+
+Then("la tâche ne démarre pas", function (this: TiguidouWorld) {
+  assert.notEqual(this.oralStart?.kind, "started", "the oral task started");
+  assert.deepEqual(this.voiceRooms.created, [], "a recording room was created");
+});
+
+Then("on lui propose les exercices d'expression écrite et de compréhension", function (this: TiguidouWorld) {
+  assert.ok(this.consentDeclined, "no consent was declined");
+  assert.deepEqual([...this.consentDeclined.alternatives].sort(), ["CE", "CO", "EE"]);
 });

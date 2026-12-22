@@ -14,6 +14,7 @@ import type {
   Result,
   SpecChoiceError,
   StartOralAttemptOutcome,
+  VoiceConsentDeclined,
 } from "@tiguidou/domain";
 import type { ExamSpecCatalog, LoadResult } from "@tiguidou/exam-specs";
 
@@ -57,4 +58,6 @@ export class TiguidouWorld extends World {
   readonly voiceRooms = new FakeVoiceRooms(this.clock);
   /** Outcome of the last attempt to start an oral task. */
   oralStart: StartOralAttemptOutcome | undefined;
+  /** Set when the candidate declined the voice consent. */
+  consentDeclined: VoiceConsentDeclined | undefined;
 }
