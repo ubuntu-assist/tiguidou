@@ -19,7 +19,6 @@ Fonctionnalité: Connexion par numéro de téléphone
       Quand Koffi saisit son numéro
       Alors le numéro enregistré est "+2250708123456"
 
-    @wip
     Plan du scénario: Variantes de saisie d'un numéro camerounais
       Quand Aïcha saisit le numéro "<saisie>"
       Alors le numéro enregistré est "+237677123456"
@@ -35,7 +34,6 @@ Fonctionnalité: Connexion par numéro de téléphone
         | 237677123456        |
         | 237 6 77 12 34 56   |
 
-    @wip
     Plan du scénario: Variantes de saisie d'un numéro ivoirien
       Étant donné que Koffi a le numéro "07 08 12 34 56" en Côte d'Ivoire
       Quand Koffi saisit le numéro "<saisie>"

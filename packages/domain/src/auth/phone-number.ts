@@ -27,23 +27,41 @@ const SEPARATORS = /[\s\u00A0\u202F.-]/g;
 const INTERNATIONAL_PREFIX = /^(?:\+|00)/;
 
 /**
- * Normalises what the candidate typed to E.164 (docs/10): a national number in the country chosen at entry, or
- * an international one with "+" or "00" and the calling code of a launch country.
+ * Normalises what the candidate typed to E.164 (docs/10): a national number in the country chosen at entry, or an
+ * international one ("+", "00" or the bare calling code) of either launch country. The result carries the number's
+ * own country, which becomes the account's country (onboarding then asks « Où vis-tu ? »).
  */
 export function normalisePhoneNumber(
   raw: string,
   country: Country,
 ): Result<NormalisedPhone, PhoneNumberError> {
   const compact = raw.replace(SEPARATORS, "");
-  if (!INTERNATIONAL_PREFIX.test(compact)) return withPlan(country, compact);
+  if (!INTERNATIONAL_PREFIX.test(compact)) {
+    const national = withPlan(country, compact);
+    // Without + or 00, « 237 » + 9 digits or « 225 » + 10 digits is unambiguous: no national number is that long.
+    return national.ok ? national : (withBareCallingCode(compact) ?? national);
+  }
   const international = compact.replace(INTERNATIONAL_PREFIX, "");
-  for (const [planCountry, plan] of Object.entries(NUMBERING_PLANS) as [Country, NumberingPlan][]) {
+  for (const [planCountry, plan] of plans()) {
     if (international.startsWith(plan.callingCode)) {
       return withPlan(planCountry, international.slice(plan.callingCode.length));
     }
   }
   // A well-formed international number from another country (E.164: at most 15 digits).
   return /^\d{8,15}$/.test(international) ? err({ kind: "unsupported_country" }) : err({ kind: "invalid" });
+}
+
+function plans(): [Country, NumberingPlan][] {
+  return Object.entries(NUMBERING_PLANS) as [Country, NumberingPlan][];
+}
+
+function withBareCallingCode(digits: string): Result<NormalisedPhone, PhoneNumberError> | null {
+  for (const [planCountry, plan] of plans()) {
+    if (digits.length === plan.callingCode.length + plan.digits && digits.startsWith(plan.callingCode)) {
+      return withPlan(planCountry, digits.slice(plan.callingCode.length));
+    }
+  }
+  return null;
 }
 
 function withPlan(country: Country, national: string): Result<NormalisedPhone, PhoneNumberError> {

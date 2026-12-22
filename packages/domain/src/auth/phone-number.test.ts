@@ -33,9 +33,16 @@ describe("normalisePhoneNumber", () => {
     ["+237.677.12.34.56", "CM", "+237677123456"],
     ["+225 07 08 12 34 56", "CI", "+2250708123456"],
     ["00225-07-08-12-34-56", "CI", "+2250708123456"],
-  ] as const)("accepts the international prefix + or 00: %s", (raw, country, phone) => {
-    expect(normalisePhoneNumber(raw, country)).toEqual({ ok: true, value: { phone, country } });
-  });
+    ["237677123456", "CM", "+237677123456"],
+    ["237 6 77 12 34 56", "CM", "+237677123456"],
+    ["2250708123456", "CI", "+2250708123456"],
+    ["225 07 08 12 34 56", "CI", "+2250708123456"],
+  ] as const)(
+    "accepts the international prefix + or 00, or the bare calling code: %s",
+    (raw, country, phone) => {
+      expect(normalisePhoneNumber(raw, country)).toEqual({ ok: true, value: { phone, country } });
+    },
+  );
 
   it.each([
     ["6 77 12 34 5", "CM"],
@@ -47,7 +54,8 @@ describe("normalisePhoneNumber", () => {
     ["07 O8 12 34 56", "CI"],
     ["", "CM"],
     ["+", "CM"],
-    ["237677123456", "CM"],
+    ["23767712345", "CM"],
+    ["225070812345", "CI"],
   ] as const)("refuses %j as invalid (%s)", (raw, country) => {
     expect(normalisePhoneNumber(raw, country)).toEqual({ ok: false, error: { kind: "invalid" } });
   });
@@ -58,6 +66,16 @@ describe("normalisePhoneNumber", () => {
       expect(normalisePhoneNumber(raw, "CM")).toEqual({ ok: false, error: { kind: "unsupported_country" } });
     },
   );
+});
+
+describe("numbers of the other launch country", () => {
+  it.each([
+    ["+225 07 08 12 34 56", "CM", "+2250708123456", "CI"],
+    ["2250708123456", "CM", "+2250708123456", "CI"],
+    ["237677123456", "CI", "+237677123456", "CM"],
+  ] as const)("accepts %s typed in %s, with the number's country", (raw, chosen, phone, country) => {
+    expect(normalisePhoneNumber(raw, chosen)).toEqual({ ok: true, value: { phone, country } });
+  });
 });
 
 describe("describePhoneNumberError", () => {
