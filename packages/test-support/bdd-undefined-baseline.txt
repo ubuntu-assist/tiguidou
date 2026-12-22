@@ -12,7 +12,6 @@ auth-telephone.feature: Normalisation d'un numéro ivoirien
 auth-telephone.feature: Trop de codes demandés depuis une même connexion internet
 auth-telephone.feature: Trop de codes demandés pour un même numéro
 auth-telephone.feature: Trop de tentatives
-configuration.feature: Démarrage dans un environnement connu
 conformite.feature: Demande de consentement avant le premier enregistrement
 conformite.feature: Estimation avec une correspondance de calibration provisoire
 conformite.feature: Largeur maximale d'une fourchette affichée en chiffres
