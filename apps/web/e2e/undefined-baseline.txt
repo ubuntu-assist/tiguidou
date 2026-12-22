@@ -1,0 +1,8 @@
+# @ui scenarios allowed to have undefined browser steps (not implemented yet), as playwright-bdd skips them.
+# One "<feature file>: <scenario name>" per line. This list may only shrink.
+# Rewrite it with: pnpm test:e2e -- --update-baseline (then review the diff).
+auth-telephone.feature: Connexion réussie avec le code reçu
+diagnostic.feature: Diagnostic complet
+examinateur-oral-tcf.feature: Rapport après une tâche orale
+paiement-pass.feature: Achat réussi avec MTN Mobile Money
+partage-verdict.feature: Lien de partage WhatsApp

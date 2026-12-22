@@ -1,24 +1,27 @@
 // Browser binding of @ui scenarios (docs/04, ADR-0002), generated from the same /features by playwright-bdd.
-// Configuration only for now: the first @ui scenario adds the web server, the steps and `pnpm test:e2e`.
+// Run it with `pnpm test:e2e` (e2e/run.ts), which judges skipped scenarios against e2e/undefined-baseline.txt.
 import { defineConfig } from "@playwright/test";
 import { defineBddConfig } from "playwright-bdd";
 
 const testDir = defineBddConfig({
   features: "../../features/**/*.feature",
   featuresRoot: "../../features",
-  steps: "e2e/steps/**/*.ts",
+  steps: ["e2e/fixtures.ts", "e2e/steps/**/*.ts"],
   tags: "@ui and not @wip and not @py",
-  missingSteps: "fail-on-gen",
+  // A scenario with undefined steps is generated as skipped; e2e/run.ts fails unless it is in the baseline.
+  missingSteps: "skip-scenario",
 });
+
+const port = 3100;
+const externalBaseUrl = process.env["E2E_BASE_URL"];
 
 export default defineConfig({
   testDir,
   forbidOnly: Boolean(process.env["CI"]),
-  reporter: process.env["CI"] ? "github" : "list",
+  reporter: [[process.env["CI"] ? "github" : "list"], ["json", { outputFile: "test-results/e2e.json" }]],
   use: {
-    baseURL: process.env["E2E_BASE_URL"] ?? "http://localhost:3000",
-    // Definition of Done: works at 360 px wide (docs/03, CLAUDE.md §8). "Slow 3G" throttling comes with the
-    // first @ui scenario (Chromium DevTools protocol).
+    baseURL: externalBaseUrl ?? `http://localhost:${String(port)}`,
+    // Definition of Done: works at 360 px wide (CLAUDE.md §8); Slow 3G is applied in e2e/fixtures.ts.
     viewport: { width: 360, height: 780 },
     isMobile: true,
     hasTouch: true,
@@ -27,4 +30,14 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [{ name: "android-360", use: { browserName: "chromium" } }],
+  // The production build, as Lighthouse sees it.
+  ...(externalBaseUrl === undefined && {
+    webServer: {
+      command: `pnpm run build && pnpm run start --port ${String(port)}`,
+      url: `http://localhost:${String(port)}`,
+      reuseExistingServer: !process.env["CI"],
+      timeout: 240_000,
+      env: { NEXT_TELEMETRY_DISABLED: "1" },
+    },
+  }),
 });

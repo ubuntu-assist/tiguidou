@@ -11,11 +11,13 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run",
+    "test:e2e": "tsx e2e/run.ts",
     "lighthouse": "tsx scripts/lighthouse.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
+    "@tiguidou/test-support": "workspace:*",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "lighthouse": "13.9.1",

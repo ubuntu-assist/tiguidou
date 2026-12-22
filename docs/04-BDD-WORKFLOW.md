@@ -136,3 +136,8 @@ AI outputs are non-deterministic. In BDD:
 `lint (eslint, ruff) → typecheck (tsc, pyright) → contracts:gen check (no diff) → unit (vitest, pytest)
 → bdd (cucumber, pytest-bdd) → e2e @ui → build`. Nightly: `@slow`, evals on the golden set, contract tests against
 sandboxes (LiveKit, STT/TTS, aggregator), network-impairment voice test.
+
+`e2e @ui` runs in its own job: `pnpm test:e2e` builds the web app, runs playwright-bdd in Chromium at 360 px with
+Chrome DevTools' "Slow 3G" profile (2 s latency, ≈ 400 kbit/s, `apps/web/e2e/fixtures.ts`). A `@ui` scenario whose
+browser steps are not written yet is generated as skipped and must be listed in `apps/web/e2e/undefined-baseline.txt`,
+with the same rules as the Cucumber baseline (the list only shrinks).

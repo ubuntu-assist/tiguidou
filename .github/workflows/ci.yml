@@ -76,3 +76,27 @@ jobs:
         run: |
           pnpm test:bdd
           pnpm test:bdd:py
+
+  e2e:
+    name: e2e (@ui, playwright-bdd, Chromium 360 px, Slow 3G)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @tiguidou/web exec playwright install --with-deps chromium
+
+      - name: e2e (production build, judged against apps/web/e2e/undefined-baseline.txt)
+        env:
+          FAIL_ON_STUB: "1"
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: pnpm test:e2e

@@ -16,7 +16,7 @@
     "test:bdd:wip": "tsx packages/test-support/src/bdd/run.ts --profile wip",
     "test:bdd:py": "pnpm --filter @tiguidou/audio-ml run test:bdd",
     "test:bdd:py:check": "pnpm --filter @tiguidou/audio-ml run test:bdd:check",
-    "test:e2e": "node scripts/stub.mjs test:e2e \"the first @ui scenario (config: apps/web/playwright.config.ts)\"",
+    "test:e2e": "pnpm --filter @tiguidou/web run test:e2e",
     "test:all": "pnpm test:unit && pnpm test:bdd && pnpm test:bdd:py && pnpm test:e2e",
     "test:contract": "node scripts/stub.mjs test:contract \"provider contract tests (real adapters)\"",
     "eval": "node scripts/stub.mjs eval \"Python eval runner (M3)\"",
