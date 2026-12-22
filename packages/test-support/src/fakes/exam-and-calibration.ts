@@ -11,37 +11,25 @@ import type {
 import { err, ok } from "@tiguidou/domain";
 
 /**
- * Serves the specs a test registers; the last one registered for an exam is its current version.
+ * Serves the specs a test registers (the real adapter is ExamSpecCatalog from @tiguidou/exam-specs).
  *
- *   specs.withSpec(anExamSpec({ verifiedOn: null }));
- *   specs.refuseUnverified();   // behave like staging and production
+ *   specs.withSpec(anExamSpec({ version: "2027-02", effectiveFrom: "2027-03-10" }));
  */
 export class FakeExamSpecProvider implements ExamSpecProvider {
   readonly #specs: ExamSpec[] = [];
-  #refuseUnverified = false;
 
   withSpec(spec: ExamSpec): this {
     this.#specs.push(spec);
     return this;
   }
 
-  refuseUnverified(): this {
-    this.#refuseUnverified = true;
-    return this;
+  list(exam: TargetExam): Promise<readonly ExamSpec[]> {
+    return Promise.resolve(this.#specs.filter((spec) => spec.exam === exam));
   }
 
-  get(exam: TargetExam, version?: string): Promise<Result<ExamSpec, ExamSpecError>> {
-    const candidates = this.#specs.filter((spec) => spec.exam === exam);
-    const spec =
-      version === undefined
-        ? candidates.at(-1)
-        : candidates.find((candidate) => candidate.version === version);
-    if (spec === undefined)
-      return Promise.resolve(err({ kind: "not_found", exam, version: version ?? null }));
-    if (this.#refuseUnverified && spec.verifiedOn === null) {
-      return Promise.resolve(err({ kind: "unverified", exam, version: spec.version }));
-    }
-    return Promise.resolve(ok(spec));
+  get(exam: TargetExam, version: string): Promise<Result<ExamSpec, ExamSpecError>> {
+    const spec = this.#specs.find((candidate) => candidate.exam === exam && candidate.version === version);
+    return Promise.resolve(spec === undefined ? err({ kind: "not_found", exam, version }) : ok(spec));
   }
 }
 

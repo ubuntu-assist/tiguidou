@@ -53,7 +53,6 @@ diagnostic.feature: Reprise d'un diagnostic interrompu
 diagnostic.feature: Un seul diagnostic complet gratuit par période de 30 jours
 exam-specs.feature: Aucune spécification n'est encore en vigueur
 exam-specs.feature: Chaque évaluation garde la version de spécification utilisée
-exam-specs.feature: Choix de la version de spécification selon la date de début de la passation
 examinateur-oral-tcf.feature: Audio de mauvaise qualité
 examinateur-oral-tcf.feature: Bascule en mode tour par tour
 examinateur-oral-tcf.feature: Critères évalués selon la tâche

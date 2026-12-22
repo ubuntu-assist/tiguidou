@@ -38,7 +38,10 @@ export type LoadError =
 export type LoadResult<T> =
   { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: LoadError };
 
-/** The loaded specs. */
+/**
+ * The loaded specs. It has the shape of the domain's ExamSpecProvider port (this package cannot import the domain;
+ * the composition root and the steps assign it to the port type, so the compiler checks the match).
+ */
 export class ExamSpecCatalog {
   readonly #specs: readonly ExamSpec[];
 
@@ -48,6 +51,28 @@ export class ExamSpecCatalog {
 
   all(): readonly ExamSpec[] {
     return this.#specs;
+  }
+
+  list(exam: TargetExam): Promise<readonly ExamSpec[]> {
+    return Promise.resolve(this.#specs.filter((spec) => spec.exam === exam));
+  }
+
+  get(
+    exam: TargetExam,
+    version: string,
+  ): Promise<
+    | { readonly ok: true; readonly value: ExamSpec }
+    | {
+        readonly ok: false;
+        readonly error: { readonly kind: "not_found"; readonly exam: TargetExam; readonly version: string };
+      }
+  > {
+    const spec = this.#specs.find((candidate) => candidate.exam === exam && candidate.version === version);
+    return Promise.resolve(
+      spec === undefined
+        ? { ok: false, error: { kind: "not_found", exam, version } }
+        : { ok: true, value: spec },
+    );
   }
 }
 

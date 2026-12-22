@@ -4,30 +4,20 @@ import { aCalibrationMapping, anExamSpec } from "../builders";
 import { FakeCalibrationProvider, FakeExamSpecProvider } from "./exam-and-calibration";
 
 describe("FakeExamSpecProvider", () => {
-  it("serves the last registered spec as the current one, or a given version", async () => {
+  it("lists the registered versions of an exam and gets one by version", async () => {
     const specs = new FakeExamSpecProvider()
       .withSpec(anExamSpec({ version: "2026-01" }))
-      .withSpec(anExamSpec({ version: "2027-01" }));
+      .withSpec(anExamSpec({ version: "2027-02", effectiveFrom: "2027-03-10" }))
+      .withSpec(anExamSpec({ exam: "TEF_CANADA", version: "2026-01" }));
 
-    expect(await specs.get("TCF_CANADA")).toMatchObject({ ok: true, value: { version: "2027-01" } });
-    expect(await specs.get("TCF_CANADA", "2026-01")).toMatchObject({
+    expect((await specs.list("TCF_CANADA")).map((spec) => spec.version)).toEqual(["2026-01", "2027-02"]);
+    expect(await specs.get("TCF_CANADA", "2027-02")).toMatchObject({
       ok: true,
-      value: { version: "2026-01" },
+      value: { effectiveFrom: "2027-03-10" },
     });
-    expect(await specs.get("TEF_CANADA")).toEqual({
+    expect(await specs.get("TEF_CANADA", "2027-02")).toEqual({
       ok: false,
-      error: { kind: "not_found", exam: "TEF_CANADA", version: null },
-    });
-  });
-
-  it("refuses an unverified spec when told to behave like staging or production", async () => {
-    const specs = new FakeExamSpecProvider().withSpec(anExamSpec({ verifiedOn: null }));
-    expect((await specs.get("TCF_CANADA")).ok).toBe(true);
-
-    specs.refuseUnverified();
-    expect(await specs.get("TCF_CANADA")).toEqual({
-      ok: false,
-      error: { kind: "unverified", exam: "TCF_CANADA", version: "test" },
+      error: { kind: "not_found", exam: "TEF_CANADA", version: "2027-02" },
     });
   });
 });

@@ -1,7 +1,18 @@
 import { type DataTable, Given, Then, When } from "@cucumber/cucumber";
 import { describeConfigError, loadConfig } from "@tiguidou/config";
-import { convertRawScore, type NclcLevel } from "@tiguidou/domain";
-import { describeLoadError, loadExamSpecs } from "@tiguidou/exam-specs";
+import {
+  chooseExamSpec,
+  convertRawScore,
+  describeSpecChoiceError,
+  type ExamSpecProvider,
+  type NclcLevel,
+} from "@tiguidou/domain";
+import {
+  describeLoadError,
+  type ExamSpecCatalog,
+  loadExamSpecs,
+  type LoadResult,
+} from "@tiguidou/exam-specs";
 import assert from "node:assert/strict";
 
 import { aSpecDocument } from "../builders";
@@ -12,6 +23,13 @@ Given(
   "une spécification {string} version {string} sans date de vérification",
   function (this: TiguidouWorld, exam: string, version: string) {
     this.specDocuments.push(aSpecDocument({ exam: parseExam(exam), version, verified_on: null }));
+  },
+);
+
+Given(
+  "une spécification {string} version {string} en vigueur depuis le {string}",
+  function (this: TiguidouWorld, exam: string, version: string, effectiveFrom: string) {
+    this.specDocuments.push(aSpecDocument({ exam: parseExam(exam), version, effective_from: effectiveFrom }));
   },
 );
 
@@ -31,12 +49,7 @@ Given(
 );
 
 When("le système charge les spécifications d'examen", function (this: TiguidouWorld) {
-  const config = loadConfig({ APP_ENV: this.appEnvSetting ?? "test" });
-  if (!config.ok) throw new Error(`invalid scenario setup: ${describeConfigError(config.error)}`);
-  this.specLoad = loadExamSpecs(this.specDocuments, {
-    appEnv: config.value.appEnv,
-    warn: (message) => this.warnings.push(message),
-  });
+  this.specLoad = loadSpecs(this);
 });
 
 Then("le chargement échoue avec le motif {string}", function (this: TiguidouWorld, motif: string) {
@@ -101,3 +114,36 @@ Then("le niveau obtenu est {string}", function (this: TiguidouWorld, niveau: str
   assert.ok(this.conversion, "no conversion was made");
   assert.deepEqual(this.conversion, { ok: true, value: parseNiveau(niveau) });
 });
+
+When(
+  "une passation {string} commence le {string}",
+  async function (this: TiguidouWorld, exam: string, date: string) {
+    const load = loadSpecs(this);
+    if (!load.ok) throw new Error(`invalid scenario setup: ${describeLoadError(load.error)}`);
+    const examSpecs: ExamSpecProvider = load.value;
+    // A start date in a scenario means that day at the scenario's usual time, 09:00 in Douala.
+    this.specChoice = await chooseExamSpec({ examSpecs })({
+      exam: parseExam(exam),
+      startedAt: new Date(`${date}T09:00:00+01:00`),
+    });
+  },
+);
+
+Then("elle utilise la spécification {string}", function (this: TiguidouWorld, version: string) {
+  assert.ok(this.specChoice, "no attempt was started");
+  assert.ok(
+    this.specChoice.ok,
+    this.specChoice.ok ? "" : `refused: ${describeSpecChoiceError(this.specChoice.error)}`,
+  );
+  assert.equal(this.specChoice.value.version, version);
+});
+
+/** Loads the scenario's spec documents as the system does at startup (APP_ENV "test" unless a step set it). */
+function loadSpecs(world: TiguidouWorld): LoadResult<ExamSpecCatalog> {
+  const config = loadConfig({ APP_ENV: world.appEnvSetting ?? "test" });
+  if (!config.ok) throw new Error(`invalid scenario setup: ${describeConfigError(config.error)}`);
+  return loadExamSpecs(world.specDocuments, {
+    appEnv: config.value.appEnv,
+    warn: (message) => world.warnings.push(message),
+  });
+}

@@ -1,7 +1,15 @@
 import { World } from "@cucumber/cucumber";
 
 import type { Config, ConfigError } from "@tiguidou/config";
-import type { Country, NclcConversion, NclcConversionError, NclcTableRow, Result } from "@tiguidou/domain";
+import type {
+  Country,
+  ExamSpec,
+  NclcConversion,
+  NclcConversionError,
+  NclcTableRow,
+  Result,
+  SpecChoiceError,
+} from "@tiguidou/domain";
 import type { ExamSpecCatalog, LoadResult } from "@tiguidou/exam-specs";
 
 import { FakeClock } from "./fakes/clock";
@@ -28,4 +36,6 @@ export class TiguidouWorld extends World {
   nclcTable: readonly NclcTableRow[] | undefined;
   /** Outcome of the last raw score conversion. */
   conversion: Result<NclcConversion, NclcConversionError> | undefined;
+  /** Spec version chosen for the last attempt started (« une passation … commence le … »). */
+  specChoice: Result<ExamSpec, SpecChoiceError> | undefined;
 }

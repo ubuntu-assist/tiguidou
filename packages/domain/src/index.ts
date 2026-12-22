@@ -4,3 +4,7 @@ export { err, ok } from "./result";
 export type { Result } from "./result";
 export { convertRawScore } from "./rules/nclc-conversion";
 export type { NclcConversion, NclcConversionError } from "./rules/nclc-conversion";
+export { describeSpecChoiceError, specInEffect } from "./rules/spec-in-effect";
+export type { SpecChoiceError } from "./rules/spec-in-effect";
+export { chooseExamSpec } from "./use-cases/choose-exam-spec";
+export type { ChooseExamSpecInput } from "./use-cases/choose-exam-spec";
