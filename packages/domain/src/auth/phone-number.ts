@@ -42,11 +42,22 @@ export function normalisePhoneNumber(
       return withPlan(planCountry, international.slice(plan.callingCode.length));
     }
   }
-  return err({ kind: "invalid" });
+  // A well-formed international number from another country (E.164: at most 15 digits).
+  return /^\d{8,15}$/.test(international) ? err({ kind: "unsupported_country" }) : err({ kind: "invalid" });
 }
 
 function withPlan(country: Country, national: string): Result<NormalisedPhone, PhoneNumberError> {
   const plan = NUMBERING_PLANS[country];
   if (national.length !== plan.digits || !/^\d+$/.test(national)) return err({ kind: "invalid" });
   return ok({ phone: `+${plan.callingCode}${national}` as PhoneE164, country });
+}
+
+/** What the candidate sees when the number is refused (docs/12 § Sign-in copy). */
+export function describePhoneNumberError(error: PhoneNumberError): string {
+  switch (error.kind) {
+    case "invalid":
+      return "Ce numéro n'est pas valide.";
+    case "unsupported_country":
+      return "Tiguidou est disponible au Cameroun et en Côte d'Ivoire pour l'instant.";
+  }
 }

@@ -1,5 +1,5 @@
 import { Given, Then, When } from "@cucumber/cucumber";
-import { type Country, normalisePhoneNumber } from "@tiguidou/domain";
+import { type Country, describePhoneNumberError, normalisePhoneNumber } from "@tiguidou/domain";
 import assert from "node:assert/strict";
 
 import type { TiguidouWorld } from "../world";
@@ -36,4 +36,13 @@ Then("le numéro enregistré est {string}", function (this: TiguidouWorld, expec
   assert.ok(this.phoneEntry, "no number was entered");
   assert.ok(this.phoneEntry.ok, `the number was refused: ${JSON.stringify(this.phoneEntry)}`);
   assert.equal(this.phoneEntry.value.phone, expected);
+});
+
+Then(/^le numéro est refusé avec le message « (.+) »$/, function (this: TiguidouWorld, message: string) {
+  assert.ok(this.phoneEntry, "no number was entered");
+  assert.ok(
+    !this.phoneEntry.ok,
+    `the number was accepted as ${this.phoneEntry.ok ? this.phoneEntry.value.phone : ""}`,
+  );
+  assert.equal(describePhoneNumberError(this.phoneEntry.error), message);
 });

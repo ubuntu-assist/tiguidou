@@ -20,9 +20,6 @@ auth-telephone.feature: Le message du code met en garde contre le partage
 auth-telephone.feature: Le renvoi par SMS compte comme une nouvelle demande
 auth-telephone.feature: Le SMS est proposé si WhatsApp ne peut pas livrer le code
 auth-telephone.feature: Nouvelle demande dès la fin du blocage
-auth-telephone.feature: Numéro camerounais invalide
-auth-telephone.feature: Numéro d'un autre pays
-auth-telephone.feature: Numéro ivoirien invalide
 auth-telephone.feature: Première connexion avec un numéro inconnu
 auth-telephone.feature: Trop de codes demandés depuis une même connexion internet
 auth-telephone.feature: Trop de codes demandés pour un même numéro

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { normalisePhoneNumber } from "./phone-number";
+import { describePhoneNumberError, normalisePhoneNumber } from "./phone-number";
 
 describe("normalisePhoneNumber", () => {
   it("turns a Cameroonian national number (9 digits) into E.164", () => {
@@ -35,5 +35,36 @@ describe("normalisePhoneNumber", () => {
     ["00225-07-08-12-34-56", "CI", "+2250708123456"],
   ] as const)("accepts the international prefix + or 00: %s", (raw, country, phone) => {
     expect(normalisePhoneNumber(raw, country)).toEqual({ ok: true, value: { phone, country } });
+  });
+
+  it.each([
+    ["6 77 12 34 5", "CM"],
+    ["6 77 12 34 567", "CM"],
+    ["6 77 12 AB 56", "CM"],
+    ["+237 6 77 12 34", "CM"],
+    ["07 08 12 34 5", "CI"],
+    ["+225 7 08 12 34 56", "CI"],
+    ["07 O8 12 34 56", "CI"],
+    ["", "CM"],
+    ["+", "CM"],
+    ["237677123456", "CM"],
+  ] as const)("refuses %j as invalid (%s)", (raw, country) => {
+    expect(normalisePhoneNumber(raw, country)).toEqual({ ok: false, error: { kind: "invalid" } });
+  });
+
+  it.each(["+33 6 12 34 56 78", "0033 6 12 34 56 78", "+221 77 123 45 67"])(
+    "refuses %j: not a launch country",
+    (raw) => {
+      expect(normalisePhoneNumber(raw, "CM")).toEqual({ ok: false, error: { kind: "unsupported_country" } });
+    },
+  );
+});
+
+describe("describePhoneNumberError", () => {
+  it("gives the approved copy (docs/12)", () => {
+    expect(describePhoneNumberError({ kind: "invalid" })).toBe("Ce numéro n'est pas valide.");
+    expect(describePhoneNumberError({ kind: "unsupported_country" })).toBe(
+      "Tiguidou est disponible au Cameroun et en Côte d'Ivoire pour l'instant.",
+    );
   });
 });
