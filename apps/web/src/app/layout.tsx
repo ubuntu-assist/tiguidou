@@ -19,7 +19,8 @@ export default function RootLayout({ children }: { readonly children: ReactNode 
     <html lang="fr">
       <body className="flex min-h-dvh flex-col">
         <header className="px-4 py-3">
-          {/* A static SVG: next/image adds nothing here. */}
+          {/* A static SVG with fixed size: next/image does not optimise SVGs, so it would add nothing. */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- static SVG logo, see above */}
           <img src="/brand/tiguidou-logo-horizontal-primary.svg" alt="Tiguidou" width={137} height={28} />
         </header>
         <main className="mx-auto w-full max-w-xl flex-1 px-4 pb-12">{children}</main>
