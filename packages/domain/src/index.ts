@@ -27,3 +27,4 @@ export type {
 } from "./use-cases/start-oral-attempt";
 export { declineVoiceConsent } from "./use-cases/decline-voice-consent";
 export type { VoiceConsentDeclined } from "./use-cases/decline-voice-consent";
+export { NON_AFFILIATION_NOTICE } from "./content/required-copy";

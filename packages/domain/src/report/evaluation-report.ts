@@ -3,8 +3,9 @@ import type { AttemptId } from "../model/ids";
 import type { EvaluationRepository } from "../ports/repositories";
 import { err, ok, type Result } from "../result";
 
-/** Required copy next to any score (docs/12, CLAUDE.md §6). */
-export const ESTIMATE_LABEL = "Estimation non officielle";
+import { ESTIMATE_LABEL } from "../content/required-copy";
+
+export { ESTIMATE_LABEL };
 /** Shown instead of numbers when the range is too wide (docs/12). */
 export const TOO_UNCERTAIN = "Estimation trop incertaine";
 

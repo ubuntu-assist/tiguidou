@@ -1,4 +1,5 @@
 import { err, ok, type Result } from "../result";
+import { ESTIMATE_LABEL, NON_AFFILIATION_NOTICE } from "./required-copy";
 
 export interface ContentPolicy {
   /** Immigration-advice phrases from configuration (packages/config). A list cannot catch every paraphrase:
@@ -10,8 +11,8 @@ export type ContentCheckError = { readonly kind: "banned_claims"; readonly found
 
 /** Whole phrases that always pass (docs/12 § Allow-list). They do not shield a banned word elsewhere in the text. */
 const ALLOWED_PHRASES = [
-  "Tiguidou est un service indépendant de préparation. Non affilié à IRCC, France Éducation international ni à la CCI Paris Île-de-France.",
-  "Estimation non officielle",
+  NON_AFFILIATION_NOTICE,
+  ESTIMATE_LABEL,
   "aucune garantie de résultat",
   "sans garantie de résultat",
   "résultats officiels",
