@@ -81,11 +81,12 @@ how to script them (`FakePaymentProvider.willSucceed()`, `FakeExaminerModel.will
 
 | Table | Key fields |
 |---|---|
-| `candidates` | id, phone_e164 (unique; deleted by the account-deletion job within 24 h), display_name, first_name (optional, shown on a verdict only if the candidate chooses), country (`CM`/`CI`), target_exam, target_nclc, created_at, deleted_at |
+| `candidates` | id, phone_e164 (unique; deleted by the account-deletion job within 24 h), display_name, first_name (optional, shown on a verdict only if the candidate chooses), country (`CM`/`CI`), target_exam, target_nclc (display_name, target_exam, target_nclc null until onboarding, required before the diagnostic), created_at, deleted_at |
 | `candidate_skill_targets` | candidate_id, skill, target_nclc (absent row = `candidates.target_nclc`) |
 | `diagnostic_limits` | phone_hash (salted), last_completed_at, expires_at (kept 12 months after account deletion) |
 | `consents` | candidate_id, kind (`voice_recording`, `calibration_use`, `marketing`), text_version, granted_at, revoked_at |
-| `otp_challenges` | phone_e164, code_hash, channel, expires_at, attempts |
+| `otp_challenges` | phone_e164, code_hash (HMAC-SHA256 with the `OTP_PEPPER` secret), channel, expires_at, attempts, consumed_at |
+| `otp_requests` | phone_e164, ip_hash (salted, salt rotated daily), requested_at; rows older than one hour are purged |
 | `attempts` | id, candidate_id, exam, skill, task_code, mode, status, spec_version, livekit_room, started_at, ended_at, paused_ms |
 | `turns` | attempt_id, seq, speaker, text, stt_confidence, started_ms, ended_ms, followup_type, constraint_introduced, targets_argument (metadata from the post-turn classifier) |
 | `submissions` | attempt_id, text, word_count |
@@ -164,7 +165,7 @@ records a turn locally (Opus) and uploads it; the same use cases process it turn
 | `FAIR_USE_ORAL_PER_DAY` / `FAIR_USE_WRITING_PER_DAY` | 20 / 20 | pass fair-use caps (docs/08) |
 | `PAYMENT_RECONCILE_EVERY_MIN` / `PAYMENT_EXPIRE_AFTER_H` | 15 / 24 | reconciliation cadence and expiry (docs/08) |
 | `OTP_EXPIRY_MIN` / `OTP_MAX_ATTEMPTS` / `OTP_LOCKOUT_MIN` | 5 / 5 / 15 | OTP expiry, wrong codes before lockout, lockout length (docs/10) |
-| `OTP_MAX_PER_PHONE_PER_HOUR` / `OTP_MAX_PER_IP_PER_HOUR` | 3 / 10 | OTP request limits (docs/10) |
+| `OTP_MAX_PER_PHONE_PER_HOUR` / `OTP_MAX_PER_IP_PER_HOUR` | 3 / 60 | OTP request limits, rolling hour (docs/10); per IP is only an anti-abuse ceiling (carrier-grade NAT) |
 | `LIVEKIT_TOKEN_TTL_MIN` / `S3_SIGNED_URL_TTL_MIN` | 15 / 10 | candidate token and signed URL lifetimes (docs/10) |
 
 `.env.example` lists every variable (infrastructure, providers and the keys above).

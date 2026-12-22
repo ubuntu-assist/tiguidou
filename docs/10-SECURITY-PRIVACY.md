@@ -51,10 +51,17 @@
   confirms it (vendor ADRs) before the consent text may say so (docs/12).
 
 ## Application security
-- OTP: 6 digits, hashed, 5-minute expiry. 5 wrong codes → code invalidated and a **15-minute lockout** for that
-  phone. Requests limited to **3 codes per phone per hour** and **10 per IP per hour**. SIM-swap aware copy.
+- OTP: 6 digits from a secure random source, stored as HMAC-SHA256 with a server-side secret (`OTP_PEPPER`), never
+  plain SHA or bcrypt; valid strictly before its 5-minute expiry; single use; a new code invalidates the previous one.
+  5 wrong codes → code invalidated and a **15-minute lockout** for that phone (all channels). Requests limited to
+  **3 codes per phone per rolling hour** (an SMS resend after a WhatsApp failure counts) and **60 per IP per hour**:
+  the per-IP limit is only an anti-abuse ceiling, because mobile operators in CM and CI put many subscribers behind
+  one shared address (carrier-grade NAT), and cybercafés do too. The per-phone limit is the real protection.
+  WhatsApp is the default channel; if delivery fails, SMS is offered, never sent automatically. SIM-swap aware copy
+  (docs/12).
+- IP addresses for rate limiting: only a salted hash, kept for the one-hour window, salt rotated daily.
 - Phone numbers normalised to E.164: CM +237 (9 digits), CI +225 (10 digits).
-- Sessions: httpOnly secure cookies, rotation on login, 30-day sliding expiry.
+- Sessions: httpOnly, secure, SameSite=Lax cookie; rotated at sign-in; 30-day sliding expiry.
 - Webhooks: signature verification + status re-check; replay protection.
 - Object storage: private buckets, signed URLs (≤ 10 min), server-side encryption.
 - Secrets in the platform secret manager; `.env.example` only in git; secret scanning in CI.

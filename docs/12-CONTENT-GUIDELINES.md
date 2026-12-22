@@ -54,6 +54,14 @@ rephrased. An allowed phrase does not protect a banned one elsewhere in the same
 NCLC (not "CLB" in French copy), « expression orale », « compréhension écrite », « tâche 2 », « pass 7 jours »,
 « diagnostic gratuit », « examinateur IA », « relance ».
 
+## Sign-in copy (auth-telephone.feature)
+- Invalid number: « Ce numéro n'est pas valide. » Other country: « Tiguidou est disponible au Cameroun et en Côte d'Ivoire pour l'instant. »
+- Code message (SMS and WhatsApp, SIM-swap aware): « Ton code Tiguidou : {code}. Il expire dans {expiry} minutes. Ne le partage avec personne, même pas avec quelqu'un qui dit travailler pour Tiguidou. »
+- Wrong code: « Code incorrect. Il te reste {n} essais. » Expired: « Ce code a expiré. Demande un nouveau code. »
+- Lockout: « Trop d'essais. Réessaie dans {m} minutes. » (real remaining minutes, rounded up)
+- Per-phone limit: tells the time a new code can be requested; per-connection limit: « Trop de demandes depuis cette connexion. Réessaie un peu plus tard. »
+- WhatsApp delivery failed: button « Recevoir le code par SMS » (never sent automatically).
+
 ## Sample strings
 - Diagnostic CTA: « Commence le diagnostic gratuit »
 - Result: « Ton niveau estimé : NCLC 8–9 en expression orale. »

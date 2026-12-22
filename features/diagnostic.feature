@@ -46,6 +46,15 @@ Fonctionnalité: Diagnostic NCLC gratuit
       Quand elle revient le lendemain
       Alors elle reprend à la partie "compréhension orale"
 
+  Règle: Le profil est complété avant le diagnostic
+
+    Scénario: Profil à compléter avant de commencer le diagnostic
+      Étant donné que Koffi vient de créer son compte en Côte d'Ivoire
+      Et qu'il n'a pas encore renseigné son nom, son examen visé ni son objectif NCLC
+      Quand Koffi demande à commencer le diagnostic
+      Alors le diagnostic ne commence pas
+      Et on lui demande d'abord son nom, son examen visé et son objectif NCLC
+
   Règle: Une estimation fragile n'est pas présentée comme précise
 
     Scénario: Expression orale trop courte
