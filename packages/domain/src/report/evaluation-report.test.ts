@@ -24,6 +24,18 @@ describe("buildEvaluationReport", () => {
     });
   });
 
+  it("does not show a range wider than one level in numbers, and offers to redo the task", () => {
+    const report = shown({ nclcRange: { min: 6, max: 9 } });
+
+    expect(report.level).toEqual({ kind: "too_uncertain", text: "Estimation trop incertaine" });
+    expect(report.offers).toEqual(["redo_task"]);
+    expect(JSON.stringify(report)).not.toMatch(/NCLC \d/);
+  });
+
+  it("shows a one-level-wide range and offers nothing", () => {
+    expect(shown({ nclcRange: { min: 8, max: 9 } })).toMatchObject({ level: { kind: "range" }, offers: [] });
+  });
+
   it.each([
     ["indicative", "indicative"],
     ["low", "faible"],

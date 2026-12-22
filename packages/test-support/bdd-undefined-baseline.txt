@@ -21,7 +21,6 @@ conformite.feature: Refus du consentement
 conformite.feature: Rejet des formulations interdites dans les textes publiés
 conformite.feature: Suppression du compte
 conformite.feature: Un refus n'est pas définitif : le consentement est redemandé à la tâche orale suivante
-conformite.feature: Une fourchette trop large n'est pas affichée en chiffres
 consentements.feature: Accepter l'un n'accepte pas l'autre
 consentements.feature: Aucun consentement facultatif par défaut
 consentements.feature: Durée de conservation d'un enregistrement

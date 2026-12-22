@@ -8,5 +8,10 @@ export { describeSpecChoiceError, specInEffect } from "./rules/spec-in-effect";
 export type { SpecChoiceError } from "./rules/spec-in-effect";
 export { chooseExamSpec } from "./use-cases/choose-exam-spec";
 export type { ChooseExamSpecInput } from "./use-cases/choose-exam-spec";
-export { buildEvaluationReport, ESTIMATE_LABEL, getEvaluationReport } from "./report/evaluation-report";
+export {
+  buildEvaluationReport,
+  ESTIMATE_LABEL,
+  getEvaluationReport,
+  TOO_UNCERTAIN,
+} from "./report/evaluation-report";
 export type { EvaluationReport, EvaluationReportError } from "./report/evaluation-report";

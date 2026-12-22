@@ -3,7 +3,7 @@ import { type EvaluationReport, getEvaluationReport, type NclcRange } from "@tig
 import assert from "node:assert/strict";
 
 import { anEvaluation } from "../builders";
-import { parseConfiance } from "../parameters";
+import { type NclcValue, parseConfiance } from "../parameters";
 import type { TiguidouWorld } from "../world";
 
 Given(
@@ -20,10 +20,22 @@ Given(
   },
 );
 
-When("elle consulte son rapport", async function (this: TiguidouWorld) {
+Given(
+  "une évaluation est estimée entre {nclc} et {nclc}",
+  async function (this: TiguidouWorld, min: NclcValue, max: NclcValue) {
+    const evaluation = anEvaluation({ nclcRange: { min: min.level, max: max.level }, confidence: "medium" });
+    await this.evaluations.save(evaluation);
+    this.evaluatedAttemptId = evaluation.attemptId;
+  },
+);
+
+async function generateReport(this: TiguidouWorld): Promise<void> {
   assert.ok(this.evaluatedAttemptId, "no evaluation in this scenario");
   this.report = await getEvaluationReport({ evaluations: this.evaluations })(this.evaluatedAttemptId);
-});
+}
+
+When("elle consulte son rapport", generateReport);
+When("le rapport est généré", generateReport);
 
 Then("elle voit le niveau {string}", function (this: TiguidouWorld, level: string) {
   assert.equal(currentReport(this).level.text, level);
@@ -35,6 +47,19 @@ Then(/^elle voit la mention « (.+) »$/, function (this: TiguidouWorld, mention
 
 Then("elle voit la confiance {string}", function (this: TiguidouWorld, confidence: string) {
   assert.equal(currentReport(this).confidence, confidence);
+});
+
+Then("aucun niveau NCLC chiffré n'est affiché", function (this: TiguidouWorld) {
+  const numeric = reportTexts(currentReport(this)).filter((text) => /NCLC \d/.test(text));
+  assert.deepEqual(numeric, [], "the report shows a numeric NCLC level");
+});
+
+Then(/^le rapport indique « (.+) »$/, function (this: TiguidouWorld, text: string) {
+  assert.ok(reportTexts(currentReport(this)).includes(text), `« ${text} » is not in the report`);
+});
+
+Then("le rapport propose de refaire la tâche pour affiner l'estimation", function (this: TiguidouWorld) {
+  assert.ok(currentReport(this).offers.includes("redo_task"), "the report does not offer to redo the task");
 });
 
 function currentReport(world: TiguidouWorld): EvaluationReport {
