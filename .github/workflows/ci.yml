@@ -50,11 +50,17 @@ jobs:
       - name: Unit tests (Vitest, pytest)
         run: pnpm test:unit
 
+      - name: BDD dry run (undefined and ambiguous steps)
+        env:
+          FAIL_ON_STUB: "1"
+        run: |
+          pnpm test:bdd:check
+          pnpm test:bdd:py:check
+
       - name: BDD (Cucumber, pytest-bdd)
         env:
-          # A stub command fails the step when this is "1". Prompt 0.3 sets it to "1" once both
-          # BDD runners are real; never set it back to "0".
-          FAIL_ON_STUB: "0"
+          # A stub command fails the step. Real runners since Prompt 0.3: never set this back to "0".
+          FAIL_ON_STUB: "1"
         run: |
           pnpm test:bdd
           pnpm test:bdd:py
