@@ -4,6 +4,7 @@ export type * from "./clock";
 export type * from "./exam-spec-provider";
 export type * from "./examiner-model";
 export type * from "./grader";
+export type * from "./otp";
 export type * from "./otp-sender";
 export type * from "./payment-provider";
 export type * from "./repositories";

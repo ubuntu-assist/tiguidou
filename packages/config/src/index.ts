@@ -1,3 +1,3 @@
-export { APP_ENVS, describeConfigError, loadConfig } from "./config";
+export { APP_ENVS, DEFAULT_OTP_POLICY, describeConfigError, loadConfig } from "./config";
 export type { AppEnv, Config, ConfigError } from "./config";
 export { IMMIGRATION_ADVICE_PHRASES } from "./content-policy";

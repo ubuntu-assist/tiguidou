@@ -91,6 +91,41 @@ export function parseDuree(value: string, unit: string): DurationValue {
   return { value: Number(value), unit: normalised };
 }
 
+const MS_PER_DURATION_UNIT: Readonly<Record<Exclude<DurationUnit, "months">, number>> = {
+  seconds: 1000,
+  minutes: 60_000,
+  hours: 3_600_000,
+  days: 86_400_000,
+};
+
+/** A delay in milliseconds: "6 minutes", "4 minutes et 59 secondes" (no months: their length varies). */
+export function parseDelai(text: string): number {
+  const parts = text.split(" et ");
+  return parts.reduce((total, part) => {
+    const match = /^(\d+) (\S+)$/.exec(part.trim());
+    if (!match) throw new Error(`Unrecognised delay: "${text}"`);
+    const { value, unit } = parseDuree(match[1] ?? "", match[2] ?? "");
+    if (unit === "months") throw new Error(`A delay cannot be in months: "${text}"`);
+    return total + value * MS_PER_DURATION_UNIT[unit];
+  }, 0);
+}
+
+/** UTC offset of each launch country's time zone (Africa/Douala UTC+1, Africa/Abidjan UTC+0, no daylight saving). */
+const UTC_OFFSETS: Readonly<Record<Country, string>> = { CM: "+01:00", CI: "+00:00" };
+
+/**
+ * The instant a scenario means by « à 9 h 20 » on a given day: times in steps are the candidate's local time
+ * (docs/12: times are shown in the candidate's country zone).
+ */
+export function localInstant(day: string, time: string, country: Country): string {
+  const match = /^(\d{1,2}) h (\d{2})$/.exec(time.trim());
+  if (!match) throw new Error(`Unrecognised time: "${time}" (expected « 9 h 20 »)`);
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) throw new Error(`Invalid time: "${time}"`);
+  return `${day}T${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:00${UTC_OFFSETS[country]}`;
+}
+
 export interface PhoneInput {
   /** Exactly what the candidate typed; normalisation to E.164 is domain behaviour. */
   readonly raw: string;

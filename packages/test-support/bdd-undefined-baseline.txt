@@ -6,26 +6,11 @@ anti-recitation.feature: Relance spontanée après un passage récité
 anti-recitation.feature: Répétition d'une même réponse d'une séance à l'autre
 anti-recitation.feature: Section spontanéité dans le rapport
 auth-telephone.feature: Aucun compte sans code confirmé
-auth-telephone.feature: Code envoyé par WhatsApp
-auth-telephone.feature: Code erroné avant la limite
-auth-telephone.feature: Code expiré
-auth-telephone.feature: Code reçu par SMS après un échec WhatsApp
-auth-telephone.feature: Code saisi à l'instant de l'expiration
-auth-telephone.feature: Code saisi juste avant l'expiration
 auth-telephone.feature: Connexion avec un numéro déjà connu
-auth-telephone.feature: Demande de code pendant le blocage
-auth-telephone.feature: Le bon code est accepté après des codes erronés
-auth-telephone.feature: Le code est envoyé sur WhatsApp par défaut
-auth-telephone.feature: Le message du code met en garde contre le partage
 auth-telephone.feature: Le renvoi par SMS compte comme une nouvelle demande
-auth-telephone.feature: Le SMS est proposé si WhatsApp ne peut pas livrer le code
-auth-telephone.feature: Nouvelle demande dès la fin du blocage
 auth-telephone.feature: Première connexion avec un numéro inconnu
 auth-telephone.feature: Trop de codes demandés depuis une même connexion internet
 auth-telephone.feature: Trop de codes demandés pour un même numéro
-auth-telephone.feature: Trop de tentatives
-auth-telephone.feature: Un code ne sert qu'une seule fois
-auth-telephone.feature: Un nouveau code remplace le précédent
 auth-telephone.feature: Une connexion internet partagée reste utilisable sous la limite
 conformite.feature: Estimation avec une correspondance de calibration provisoire
 conformite.feature: La suppression du compte efface aussi les enregistrements gardés pour la calibration

@@ -8,8 +8,9 @@ export interface Candidate {
   readonly id: CandidateId;
   readonly phone: PhoneE164;
   readonly country: Country;
-  readonly displayName: string;
-  readonly targetExam: TargetExam;
-  readonly targetNclc: NclcLevel;
+  /** Null until onboarding, which is required before the diagnostic (auth-telephone.feature). */
+  readonly displayName: string | null;
+  readonly targetExam: TargetExam | null;
+  readonly targetNclc: NclcLevel | null;
   readonly createdAt: Date;
 }

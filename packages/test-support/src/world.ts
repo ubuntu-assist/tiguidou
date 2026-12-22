@@ -1,8 +1,9 @@
 import { World } from "@cucumber/cucumber";
 
-import type { Config, ConfigError } from "@tiguidou/config";
+import { type Config, type ConfigError, loadConfig } from "@tiguidou/config";
 import type {
   AttemptId,
+  CodeSent,
   ContentCheckError,
   Country,
   EvaluationReport,
@@ -12,16 +13,31 @@ import type {
   NclcConversionError,
   NclcTableRow,
   NormalisedPhone,
+  OtpPolicy,
   PhoneNumberError,
+  RequestCodeError,
   Result,
+  SignedIn,
   SpecChoiceError,
   StartOralAttemptOutcome,
+  VerifyCodeError,
   VoiceConsentDeclined,
 } from "@tiguidou/domain";
 import type { ExamSpecCatalog, LoadResult } from "@tiguidou/exam-specs";
 
 import { FakeClock, FakeIdGenerator } from "./fakes/clock";
-import { InMemoryConsentRepository, InMemoryEvaluationRepository } from "./fakes/repositories";
+import { FakeOtpSender } from "./fakes/messaging";
+import {
+  FakeCodeGenerator,
+  FakeSecretHasher,
+  InMemoryOtpChallengeRepository,
+  InMemoryOtpRequestLog,
+} from "./fakes/otp";
+import {
+  InMemoryCandidateRepository,
+  InMemoryConsentRepository,
+  InMemoryEvaluationRepository,
+} from "./fakes/repositories";
 import { FakeVoiceRooms } from "./fakes/voice";
 
 /**
@@ -66,4 +82,28 @@ export class TiguidouWorld extends World {
   readonly people = new Map<string, { readonly raw: string; readonly country: Country }>();
   /** Outcome of the last number entered. */
   phoneEntry: Result<NormalisedPhone, PhoneNumberError> | undefined;
+  /** The person « elle » / « il » refers to: the last one a step named. */
+  currentPerson: string | undefined;
+  /** Settings the scenario states in a Contexte (« un code de connexion expire après 5 minutes »), as env vars. */
+  readonly settings: Record<string, string> = {};
+  readonly codes = new FakeCodeGenerator();
+  readonly hasher = new FakeSecretHasher();
+  readonly otpChallenges = new InMemoryOtpChallengeRepository();
+  readonly otpRequests = new InMemoryOtpRequestLog();
+  readonly otp = new FakeOtpSender();
+  readonly candidates = new InMemoryCandidateRepository();
+  /** Outcome of the last code request, and how many messages had been sent before it. */
+  codeRequest: Result<CodeSent, RequestCodeError> | undefined;
+  sentBeforeCodeRequest = 0;
+  /** Outcome of the last code entered. */
+  signIn: Result<SignedIn, VerifyCodeError> | undefined;
+  /** What the candidate was last told after a refusal. */
+  authMessage: string | undefined;
+
+  /** OTP thresholds as the system would load them at startup with the scenario's settings. */
+  otpPolicy(): OtpPolicy {
+    const config = loadConfig({ APP_ENV: "test", ...this.settings });
+    if (!config.ok) throw new Error(`Invalid scenario settings: ${JSON.stringify(config.error)}`);
+    return config.value.otp;
+  }
 }

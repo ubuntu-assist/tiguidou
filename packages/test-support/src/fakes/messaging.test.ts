@@ -8,8 +8,8 @@ describe("FakeOtpSender", () => {
 
   it("records the codes it sends", async () => {
     const otp = new FakeOtpSender();
-    await otp.send({ phone, code: "111111", channel: "sms" });
-    await otp.send({ phone, code: "222222", channel: "whatsapp" });
+    await otp.send({ phone, code: "111111", channel: "sms", text: "code 111111" });
+    await otp.send({ phone, code: "222222", channel: "whatsapp", text: "code 222222" });
 
     expect(otp.lastCodeSentTo(phone)).toBe("222222");
     expect(otp.lastCodeSentTo(phoneE164("+2250700000001"))).toBeUndefined();
@@ -18,11 +18,11 @@ describe("FakeOtpSender", () => {
   it("fails on a channel when told to", async () => {
     const otp = new FakeOtpSender().willFailOn("whatsapp");
 
-    expect(await otp.send({ phone, code: "111111", channel: "whatsapp" })).toEqual({
+    expect(await otp.send({ phone, code: "111111", channel: "whatsapp", text: "code 111111" })).toEqual({
       ok: false,
       error: { kind: "undeliverable", channel: "whatsapp" },
     });
-    expect((await otp.send({ phone, code: "111111", channel: "sms" })).ok).toBe(true);
+    expect((await otp.send({ phone, code: "111111", channel: "sms", text: "code 111111" })).ok).toBe(true);
     expect(otp.sent).toHaveLength(1);
   });
 });

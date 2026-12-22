@@ -38,6 +38,11 @@ export class FakeOtpSender implements OtpSender {
   lastCodeSentTo(phone: PhoneE164): string | undefined {
     return this.sent.findLast((message) => message.phone === phone)?.code;
   }
+
+  /** Codes received by this phone, oldest first. */
+  codesSentTo(phone: PhoneE164): string[] {
+    return this.sent.filter((message) => message.phone === phone).map((message) => message.code);
+  }
 }
 
 /** Records the cards it "renders" and stores them under cards/<slug>.png. */

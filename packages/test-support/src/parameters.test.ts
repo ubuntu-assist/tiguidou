@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   appEnvSetting,
+  localInstant,
   parseConfiance,
+  parseDelai,
   parseDuree,
   parseExam,
   parseMontant,
@@ -143,5 +145,31 @@ describe("parseConfiance", () => {
       "high",
     ]);
     expect(() => parseConfiance("forte")).toThrow(/Unknown confidence label/);
+  });
+});
+
+describe("parseDelai", () => {
+  it.each([
+    ["6 minutes", 360_000],
+    ["1 minute", 60_000],
+    ["4 minutes et 59 secondes", 299_000],
+    ["1 heure et 1 seconde", 3_601_000],
+  ] as const)("%s is %d ms", (text, ms) => {
+    expect(parseDelai(text)).toBe(ms);
+  });
+
+  it.each(["six minutes", "2 mois", "4 minutes, 59 secondes"])("refuses %j", (text) => {
+    expect(() => parseDelai(text)).toThrow();
+  });
+});
+
+describe("localInstant", () => {
+  it("reads « 9 h 20 » in the candidate's country zone", () => {
+    expect(localInstant("2027-03-01", "9 h 20", "CM")).toBe("2027-03-01T09:20:00+01:00");
+    expect(localInstant("2027-03-01", "10 h 00", "CI")).toBe("2027-03-01T10:00:00+00:00");
+  });
+
+  it.each(["9h20", "9 h 2", "24 h 00", "9 h 60"])("refuses %j", (time) => {
+    expect(() => localInstant("2027-03-01", time, "CM")).toThrow();
   });
 });

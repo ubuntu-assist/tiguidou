@@ -8,3 +8,4 @@ export type AttemptId = Brand<string, "AttemptId">;
 export type EvaluationId = Brand<string, "EvaluationId">;
 export type PaymentId = Brand<string, "PaymentId">;
 export type EntitlementId = Brand<string, "EntitlementId">;
+export type OtpChallengeId = Brand<string, "OtpChallengeId">;
