@@ -252,6 +252,9 @@ importers:
       '@cucumber/messages':
         specifier: 34.2.1
         version: 34.2.1
+      '@tiguidou/domain':
+        specifier: workspace:*
+        version: link:../domain
     devDependencies:
       tsx:
         specifier: 4.23.16

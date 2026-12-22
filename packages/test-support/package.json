@@ -14,7 +14,8 @@
   },
   "dependencies": {
     "@cucumber/cucumber": "13.3.0",
-    "@cucumber/messages": "34.2.1"
+    "@cucumber/messages": "34.2.1",
+    "@tiguidou/domain": "workspace:*"
   },
   "devDependencies": {
     "tsx": "4.23.16"

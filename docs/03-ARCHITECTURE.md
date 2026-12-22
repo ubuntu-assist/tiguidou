@@ -72,7 +72,9 @@ SpeechToText, TextToSpeech   // used by the agent through LiveKit plugins; ports
 PaymentProvider, OtpSender, ShareCardRenderer
 WorkflowEvents            emit(event)                               // Inngest adapter
 ```
-Each port has a controllable fake in `packages/test-support/fakes` (Python fakes in `services/audio-ml/tests/fakes`).
+Each port has a controllable fake in `packages/test-support/src/fakes`, repositories in memory, with builders for test
+data in `packages/test-support/src/builders.ts` (Python fakes in `services/audio-ml/tests/fakes`). The fakes' unit tests show
+how to script them (`FakePaymentProvider.willSucceed()`, `FakeExaminerModel.willSay(...)`, `FakeClock.advance(...)`).
 
 ## Data model
 

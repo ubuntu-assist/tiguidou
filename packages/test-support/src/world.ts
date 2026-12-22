@@ -1,7 +1,8 @@
 import { World } from "@cucumber/cucumber";
 
-import { FakeClock } from "./clock";
-import type { Country } from "./parameters";
+import type { Country } from "@tiguidou/domain";
+
+import { FakeClock } from "./fakes/clock";
 
 /**
  * Shared state of one scenario (docs/04 § Step definitions): the clock, and later the fakes, repositories,
