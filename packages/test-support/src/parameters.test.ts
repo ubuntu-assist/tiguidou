@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+
+import { parseDuree, parseMontant, parseNclc, parsePlage, parseTelephone } from "./parameters";
+
+describe("{montant}", () => {
+  it.each([
+    ["CM", "XAF"],
+    ["CI", "XOF"],
+  ] as const)("2 500 FCFA in %s is 2500 %s", (country, currency) => {
+    expect(parseMontant("2 500", country)).toEqual({ amount: 2500, currency });
+  });
+
+  it("accepts no-break spaces as thousands separators", () => {
+    expect(parseMontant("2\u202F500", "CM")).toEqual({ amount: 2500, currency: "XAF" });
+    expect(parseMontant("12\u00A0000", "CI")).toEqual({ amount: 12000, currency: "XOF" });
+  });
+
+  it("needs the candidate's country", () => {
+    expect(() => parseMontant("2 500", undefined)).toThrow(/needs the candidate's country/);
+  });
+});
+
+describe("{nclc} and {plage}", () => {
+  it("parses a level", () => {
+    expect(parseNclc("9")).toEqual({ level: 9 });
+  });
+
+  it("parses a range", () => {
+    expect(parsePlage("8", "9")).toEqual({ min: 8, max: 9 });
+  });
+
+  it.each(["0", "13"])("rejects level %s", (level) => {
+    expect(() => parseNclc(level)).toThrow(/Invalid NCLC level/);
+  });
+
+  it("rejects an inverted range", () => {
+    expect(() => parsePlage("9", "8")).toThrow(/Invalid NCLC range/);
+  });
+});
+
+describe("{durée}", () => {
+  it.each([
+    ["7", "jours", { value: 7, unit: "days" }],
+    ["1", "heure", { value: 1, unit: "hours" }],
+    ["15", "minutes", { value: 15, unit: "minutes" }],
+    ["30", "secondes", { value: 30, unit: "seconds" }],
+    ["12", "mois", { value: 12, unit: "months" }],
+  ])("%s %s", (value, unit, expected) => {
+    expect(parseDuree(value, unit)).toEqual(expected);
+  });
+
+  it("rejects an unknown unit", () => {
+    expect(() => parseDuree("2", "semaines")).toThrow(/Unknown duration unit/);
+  });
+});
+
+describe("{téléphone}", () => {
+  it.each([
+    ["6 77 12 34 56", "local-cm"],
+    ["07 08 12 34 56", "local-ci"],
+    ["+237677123456", "e164"],
+    ["+225 07 08 12 34 56", "e164"],
+  ])("%s is %s, kept as typed", (raw, format) => {
+    expect(parseTelephone(raw)).toEqual({ raw, format });
+  });
+
+  it("rejects other shapes", () => {
+    expect(() => parseTelephone("12 34")).toThrow(/Unrecognised phone number/);
+  });
+});

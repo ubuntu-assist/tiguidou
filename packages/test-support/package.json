@@ -11,5 +11,12 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run"
+  },
+  "dependencies": {
+    "@cucumber/cucumber": "13.3.0",
+    "@cucumber/messages": "34.2.1"
+  },
+  "devDependencies": {
+    "tsx": "4.23.16"
   }
 }

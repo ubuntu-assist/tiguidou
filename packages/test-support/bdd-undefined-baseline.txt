@@ -1,0 +1,115 @@
+# Scenarios bound in TypeScript that are allowed to be undefined (not implemented yet).
+# One "<feature file>: <scenario name>" per line. This list may only shrink: when you implement a scenario,
+# remove its line. Rewrite it with: pnpm test:bdd -- --update-baseline (then review the diff).
+anti-recitation.feature: Pas de relance spéciale sous le seuil
+anti-recitation.feature: Relance spontanée après un passage récité
+anti-recitation.feature: Répétition d'une même réponse d'une séance à l'autre
+anti-recitation.feature: Section spontanéité dans le rapport
+auth-telephone.feature: Code envoyé par WhatsApp
+auth-telephone.feature: Code expiré
+auth-telephone.feature: Normalisation d'un numéro camerounais
+auth-telephone.feature: Normalisation d'un numéro ivoirien
+auth-telephone.feature: Trop de codes demandés depuis une même connexion internet
+auth-telephone.feature: Trop de codes demandés pour un même numéro
+auth-telephone.feature: Trop de tentatives
+conformite.feature: Demande de consentement avant le premier enregistrement
+conformite.feature: Estimation avec une correspondance de calibration provisoire
+conformite.feature: Largeur maximale d'une fourchette affichée en chiffres
+conformite.feature: Les mentions obligatoires passent la vérification
+conformite.feature: Refus du consentement
+conformite.feature: Rejet des formulations interdites dans les textes publiés
+conformite.feature: Suppression du compte
+conformite.feature: Un niveau s'affiche avec la mention et la fourchette
+conformite.feature: Une fourchette trop large n'est pas affichée en chiffres
+consentements.feature: Accepter l'un n'accepte pas l'autre
+consentements.feature: Aucun consentement facultatif par défaut
+consentements.feature: Durée de conservation d'un enregistrement
+consentements.feature: Exclusion des prochains ajustements
+consentements.feature: L'empreinte est supprimée après 12 mois
+consentements.feature: Le diagnostic gratuit reste limité après une réinscription
+consentements.feature: Le numéro est supprimé sous 24 heures
+consentements.feature: Le service fonctionne sans consentement facultatif
+consentements.feature: Les journaux d'analyse IA des passations sont purgés sous 7 jours
+consentements.feature: Les messages de service restent envoyés sans consentement marketing
+consentements.feature: Retour à la règle des 90 jours après un retrait
+consentements.feature: Retrait du consentement marketing
+correction-ecrite.feature: Avertissement sur la longueur
+correction-ecrite.feature: Deux réponses invalides
+correction-ecrite.feature: Le niveau est calculé par les règles, pas par l'IA
+correction-ecrite.feature: Rapport de correction complet
+correction-ecrite.feature: Réponse invalide puis valide
+diagnostic-comprehension.feature: Aucun niveau réussi
+diagnostic-comprehension.feature: Deux étapes de 8 items
+diagnostic-comprehension.feature: Estimation selon les niveaux réussis
+diagnostic-comprehension.feature: Ordre des parties du diagnostic
+diagnostic-comprehension.feature: Orientation vers la deuxième étape
+diagnostic-comprehension.feature: Seuil de 70 % sur tous les items d'un niveau
+diagnostic-comprehension.feature: Un item non validé n'est jamais proposé
+diagnostic-comprehension.feature: Un item sans niveau CECR n'est jamais proposé
+diagnostic.feature: Consentement avant l'oral du diagnostic
+diagnostic.feature: Expression orale trop courte
+diagnostic.feature: La compétence limitante est mise en avant
+diagnostic.feature: Reprise d'un diagnostic interrompu
+diagnostic.feature: Un seul diagnostic complet gratuit par période de 30 jours
+exam-specs.feature: Chaque évaluation garde la version de spécification utilisée
+exam-specs.feature: Conversion d'une note brute en NCLC
+exam-specs.feature: Refus d'une table NCLC sans date de vérification en production et en préproduction
+exam-specs.feature: Une spécification non vérifiée reste utilisable en développement avec un avertissement
+examinateur-oral-tcf.feature: Audio de mauvaise qualité
+examinateur-oral-tcf.feature: Bascule en mode tour par tour
+examinateur-oral-tcf.feature: Critères évalués selon la tâche
+examinateur-oral-tcf.feature: Fin de tâche au temps imparti
+examinateur-oral-tcf.feature: Jamais de seconde contrainte
+examinateur-oral-tcf.feature: L'examinateur ne conclut pas avant la fin du temps
+examinateur-oral-tcf.feature: La contrainte est exigée à mi-parcours
+examinateur-oral-tcf.feature: Le candidat demande de l'aide
+examinateur-oral-tcf.feature: Le candidat parle une autre langue
+examinateur-oral-tcf.feature: Le correcteur ne connaît pas l'origine du candidat
+examinateur-oral-tcf.feature: Relance sur un détail de la réponse
+examinateur-oral-tcf.feature: Reprise après une coupure courte
+examinateur-oral-tcf.feature: Temps de préparation de la tâche 2
+examinateur-oral-tcf.feature: Une contrainte inattendue dans l'interaction
+examinateur-oral-tcf.feature: Une réponse de l'examinateur qui n'est pas en français est coupée
+faible-connexion.feature: Consommation estimée avant une séance orale
+faible-connexion.feature: Entraînement de compréhension écrite hors ligne
+faible-connexion.feature: Soumission sans connexion
+paiement-pass.feature: Achat pendant un pass actif
+paiement-pass.feature: Activation d'un pass en Côte d'Ivoire
+paiement-pass.feature: Le montant est dans la devise du pays
+paiement-pass.feature: Limite journalière atteinte
+paiement-pass.feature: Notification non confirmée par l'agrégateur
+paiement-pass.feature: Notification reçue deux fois
+paiement-pass.feature: Paiement abandonné
+paiement-pass.feature: Paiement refusé
+paiement-pass.feature: Paiement resté en attente
+paiement-pass.feature: Remboursement d'un pass cumulé
+paiement-pass.feature: Remboursement d'un pass unique
+paiement-pass.feature: Sous la limite journalière
+paiement-pass.feature: Tâche commencée avant l'expiration
+paiement-pass.feature: Tâche payante sans pass
+partage-verdict.feature: Objectif atteint
+partage-verdict.feature: Objectif atteint seulement par la borne haute
+partage-verdict.feature: Objectif pas encore atteint
+partage-verdict.feature: Pas de numéro de téléphone sur la carte
+progression.feature: Borne basse, puis borne haute, puis ordre EO, EE, CO, CE
+progression.feature: Compétence sans estimation, diagnostic gratuit déjà utilisé
+progression.feature: Compétence sans estimation, diagnostic gratuit disponible
+progression.feature: Les objectifs par compétence reprennent l'objectif global
+progression.feature: Objectif atteint ou non
+progression.feature: Seule la dernière estimation est affichée
+progression.feature: Suggestion pour la compétence limitante
+progression.feature: Une estimation trop incertaine est à préciser et n'est pas limitante
+recus.feature: Confirmation reçue deux fois
+recus.feature: Koffi en Côte d'Ivoire
+recus.feature: Liste des reçus
+recus.feature: Paiement confirmé en retard
+recus.feature: Pas de reçu sans paiement confirmé
+recus.feature: Reçu d'un achat confirmé
+recus.feature: Remboursement manuel
+recus.feature: Suppression du compte avec des paiements
+recus.feature: Un paiement confirmé tard le soir change de date au Cameroun
+resultats-verifies.feature: Comparaison avec les estimations récentes
+resultats-verifies.feature: Envoi d'un résultat avec consentement
+resultats-verifies.feature: Envoi sans consentement
+resultats-verifies.feature: Estimation trop ancienne exclue
+resultats-verifies.feature: Suppression du document après vérification

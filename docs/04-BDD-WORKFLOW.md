@@ -95,13 +95,23 @@ additionally get browser/device bindings. The TypeScript Cucumber profile exclud
 
 ## Step definitions
 
-- Location: `packages/test-support/steps/<area>.steps.ts`; shared World in `packages/test-support/world.ts`.
+- Location: `packages/test-support/src/steps/<area>.steps.ts`; shared World in `packages/test-support/src/world.ts`;
+  parameter types in `src/support/parameter-types.ts` (parsers unit-tested in `src/parameters.ts`). Config and
+  profiles (default, wip, ui) in `cucumber.mjs`.
 - The World holds: clock (`FakeClock`, fixed to `2027-03-01T09:00:00+01:00` unless a step sets it), fakes,
   repositories, current candidate, last result.
 - Parameter types: `{montant}` → `Money` ("2 500 FCFA"), `{nclc}` → `NclcLevel` ("NCLC 9"), `{plage}` → `NclcRange`,
   `{durée}` ("7 jours"), `{téléphone}` (E.164, or local format: CM 9 digits, CI 10 digits). `{montant}` takes its
   currency from the current candidate's country (« 2 500 FCFA » = XAF in CM, XOF in CI).
-- Steps must be **reusable and unambiguous**; run `pnpm test:bdd -- --dry-run` to find undefined/ambiguous steps.
+- Steps must be **reusable and unambiguous**; `pnpm test:bdd:check` (Cucumber dry run) and `pnpm test:bdd:py:check`
+  find undefined and ambiguous steps.
+- French keywords include the elision: in « Étant donné qu'Aïcha est connectée » the keyword is `Étant donné qu'` and
+  the step text is `Aïcha est connectée`. Same for `Et qu'…`, `Mais qu'…`. Write step definitions without `qu'`.
+- **Undefined-scenario baseline**: scenarios not implemented yet are listed in
+  `packages/test-support/bdd-undefined-baseline.txt` (TypeScript) and `services/audio-ml/tests/bdd/undefined-baseline.txt`
+  (Python). Both runners fail on an ambiguous, failing or pending step, on an undefined scenario that is not listed,
+  on a listed scenario that is now defined (remove its line: the list only shrinks) and on stale entries. A new
+  approved scenario is added to the baseline until someone implements it.
 - Never assert on CSS or copy that may change, except legally required copy (non-affiliation, estimation labels)
   which is asserted exactly.
 
