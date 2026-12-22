@@ -33,6 +33,9 @@ jobs:
           enable-cache: true
           cache-dependency-glob: services/audio-ml/uv.lock
 
+      - name: No audio files or eval data in git (public repo)
+        run: scripts/check-forbidden-files.sh
+
       - name: Install
         run: |
           pnpm install --frozen-lockfile

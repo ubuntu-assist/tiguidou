@@ -13,6 +13,12 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
-# Eval data never goes to git (docs/07)
+# Eval data and voice recordings never go to git: the repository is public (docs/07, docs/10).
+# CI enforces this with scripts/check-forbidden-files.sh.
 evals/golden/**/data/
 evals/data/
+*.wav
+*.opus
+*.mp3
+*.m4a
+*.webm

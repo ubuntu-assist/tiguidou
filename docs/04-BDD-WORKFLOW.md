@@ -35,8 +35,11 @@ additionally get browser/device bindings. The TypeScript Cucumber profile exclud
   Fallback if a French keyword is not supported: run `@py` scenarios with `behave` (supports `# language: fr`).
 - Steps in `services/audio-ml/tests/steps/`; scenarios loaded with `scenarios("../../../features/<file>.feature")`
   filtered on `@py`.
-- Fixtures: `tests/fixtures/audio/*.opus` — short clips **recorded by the team with consent**, with a manifest of
-  expected measurements (e.g. speech rate measured by hand).
+- Fixtures: short clips **recorded by the team with consent**, with a manifest of expected measurements (e.g. speech
+  rate measured by hand). The manifest is in git (`tests/fixtures/audio/manifest.csv`); the clips are **not**: the
+  repository is public and voice is personal data. They are fetched from private storage into
+  `tests/fixtures/audio/` (git-ignored) before the `@py` audio scenarios run. CI fails if any audio file
+  (`.wav .opus .mp3 .m4a .webm`) or anything under `evals/data/` is committed (`scripts/check-forbidden-files.sh`).
 - Same rules as TS: thin steps calling service functions; logic unit-tested with pytest.
 
 ### Agent and workflow testing
