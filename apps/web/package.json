@@ -17,7 +17,6 @@
   "devDependencies": {
     "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
-    "@tiguidou/test-support": "workspace:*",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "lighthouse": "13.9.1",
@@ -26,7 +25,9 @@
     "tsx": "4.23.16"
   },
   "dependencies": {
+    "@tiguidou/config": "workspace:*",
     "@tiguidou/domain": "workspace:*",
+    "@tiguidou/test-support": "workspace:*",
     "@tiguidou/ui": "workspace:*",
     "next": "16.5.3",
     "react": "19.3.1",

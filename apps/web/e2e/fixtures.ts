@@ -1,3 +1,4 @@
+import type { Country } from "@tiguidou/domain";
 import { createBdd, test as base } from "playwright-bdd";
 
 /**
@@ -11,13 +12,23 @@ export const SLOW_3G = {
   uploadThroughput: 50_000,
 };
 
-export const test = base.extend({
+/** What a scenario remembers between its steps (the browser twin of the Cucumber World). */
+export interface Scenario {
+  readonly people: Map<string, { readonly raw: string; readonly country: Country }>;
+  current: string | undefined;
+}
+
+export const test = base.extend<{ scenario: Scenario }>({
   page: async ({ page, browserName }, use) => {
     if (browserName === "chromium") {
       const cdp = await page.context().newCDPSession(page);
       await cdp.send("Network.emulateNetworkConditions", SLOW_3G);
     }
     await use(page);
+  },
+  // eslint-disable-next-line no-empty-pattern -- Playwright fixtures take their dependencies by destructuring.
+  scenario: async ({}, use) => {
+    await use({ people: new Map(), current: undefined });
   },
 });
 

@@ -80,6 +80,7 @@ pnpm install && uv sync --project services/audio-ml
 docker compose up -d       # postgres+pgvector, livekit-server (dev), inngest dev server, seaweedfs (R2 stand-in)
                            # 5432 taken locally? POSTGRES_PORT=5433 docker compose up -d (and match DATABASE_URL)
 pnpm dev                   # web, examiner-agent, workflows, audio-ml
+                           # the web app needs APP_ENV (copy .env.example to apps/web/.env.local)
 pnpm test:unit             # Vitest
 pnpm test:bdd              # Cucumber (TS steps) against fakes, judged against the undefined-scenario baseline
 pnpm test:bdd:check        # Cucumber dry run: undefined and ambiguous steps (+ -- --update-baseline to rewrite it)

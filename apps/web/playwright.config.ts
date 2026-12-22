@@ -1,5 +1,7 @@
 // Browser binding of @ui scenarios (docs/04, ADR-0002), generated from the same /features by playwright-bdd.
 // Run it with `pnpm test:e2e` (e2e/run.ts), which judges skipped scenarios against e2e/undefined-baseline.txt.
+import { randomUUID } from "node:crypto";
+
 import { defineConfig } from "@playwright/test";
 import { defineBddConfig } from "playwright-bdd";
 
@@ -13,6 +15,8 @@ const testDir = defineBddConfig({
 });
 
 const port = 3100;
+// Token of the test-only endpoint, fresh for each run; workers inherit it through the environment.
+process.env["E2E_TEST_TOKEN"] ??= randomUUID();
 const externalBaseUrl = process.env["E2E_BASE_URL"];
 
 export default defineConfig({
@@ -37,7 +41,7 @@ export default defineConfig({
       url: `http://localhost:${String(port)}`,
       reuseExistingServer: !process.env["CI"],
       timeout: 240_000,
-      env: { NEXT_TELEMETRY_DISABLED: "1" },
+      env: { NEXT_TELEMETRY_DISABLED: "1", APP_ENV: "test", E2E_TEST_TOKEN: process.env["E2E_TEST_TOKEN"] },
     },
   }),
 });

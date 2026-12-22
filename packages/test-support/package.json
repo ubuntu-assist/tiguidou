@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./bdd-baseline": "./src/bdd/baseline.ts"
+    "./bdd-baseline": "./src/bdd/baseline.ts",
+    "./fakes": "./src/fakes/index.ts"
   },
   "scripts": {
     "lint": "eslint .",

@@ -12,7 +12,10 @@ import { chromium } from "@playwright/test";
 import lighthouse from "lighthouse";
 
 /** Audited pages and their report file names. */
-const PAGES: ReadonlyMap<string, string> = new Map([["/", "home"]]);
+const PAGES: ReadonlyMap<string, string> = new Map([
+  ["/", "home"],
+  ["/connexion", "connexion"],
+]);
 const MIN_SCORE = 0.9;
 const port = 3101;
 const cwd = fileURLToPath(new URL("..", import.meta.url));
@@ -27,11 +30,18 @@ if (
 
 const server = spawn("pnpm", ["exec", "next", "start", "--port", String(port)], {
   cwd,
-  stdio: "ignore",
+  stdio: ["ignore", "ignore", "inherit"],
   detached: true,
+  // A local installation: in-memory adapters, development secrets (packages/config).
+  env: { ...process.env, APP_ENV: "local" },
 });
 const stopServer = () => {
-  if (server.pid !== undefined) process.kill(-server.pid);
+  if (server.pid === undefined) return;
+  try {
+    process.kill(-server.pid);
+  } catch {
+    // Already stopped: the error that ended the run is the one to report.
+  }
 };
 
 try {

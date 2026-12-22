@@ -136,6 +136,19 @@ records a turn locally (Opus) and uploads it; the same use cases process it turn
   audio session handling; distributed via Play Store and a direct APK link for partner centres if needed.
 - Both show data usage per session.
 
+### Web composition root and sign-in (apps/web/src/server)
+- `services.ts` builds the use cases' adapters once per server process. `local` and `test` installations run on
+  in-memory repositories and the fake OTP sender (the acceptance and e2e setup); staging and production refuse to
+  build them until the Postgres repositories and the SMS/WhatsApp provider exist.
+- `instrumentation.ts` checks the configuration at startup and exits on an invalid one (missing or short secrets in
+  staging and production, wrong thresholds).
+- Real adapters: `SecureCodeGenerator` (`crypto.randomInt`), `HmacSecretHasher` (HMAC-SHA256 keyed with
+  `OTP_PEPPER`), `DailySaltedConnectionKeys` (HMAC of the IP address with a random salt replaced every UTC day).
+- Sessions: `tg_session` cookie (random token + HMAC signature with `SESSION_SECRET`; httpOnly, Secure, SameSite=Lax,
+  30 days), server-side session extended at each read, cookie lifetime refreshed by `proxy.ts`; a new token at every
+  sign-in. In memory for now (one process); moves to Postgres with the database.
+- Test-only `GET /api/test/otp`: see docs/10.
+
 ## Infrastructure
 - **LiveKit Cloud** at launch (edge network, no media servers to operate); self-hosting stays possible (same APIs).
 - App compute: containers (web, agent workers, audio-ml) in the region with the best measured latency from Douala and
