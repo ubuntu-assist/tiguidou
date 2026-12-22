@@ -9,25 +9,44 @@ export interface NormalisedPhone {
   readonly country: Country;
 }
 
-/** Numbering plans of the launch countries (docs/10): country calling code and national significant digits. */
-const NUMBERING_PLANS: Readonly<Record<Country, { readonly callingCode: string; readonly digits: number }>> =
-  {
-    CM: { callingCode: "237", digits: 9 },
-    CI: { callingCode: "225", digits: 10 },
-  };
+interface NumberingPlan {
+  readonly callingCode: string;
+  /** National significant digits. */
+  readonly digits: number;
+}
 
-/** Spaces of any kind are only visual grouping. */
-const SEPARATORS = /[\s\u00A0\u202F]/g;
+/** Numbering plans of the launch countries (docs/10). */
+const NUMBERING_PLANS: Readonly<Record<Country, NumberingPlan>> = {
+  CM: { callingCode: "237", digits: 9 },
+  CI: { callingCode: "225", digits: 10 },
+};
+
+/** Spaces of any kind, dots and dashes are only visual grouping. */
+const SEPARATORS = /[\s\u00A0\u202F.-]/g;
+/** "+" or "00" starts an international number. */
+const INTERNATIONAL_PREFIX = /^(?:\+|00)/;
 
 /**
- * Normalises what the candidate typed, in the country chosen at entry, to E.164 (docs/10).
+ * Normalises what the candidate typed to E.164 (docs/10): a national number in the country chosen at entry, or
+ * an international one with "+" or "00" and the calling code of a launch country.
  */
 export function normalisePhoneNumber(
   raw: string,
   country: Country,
 ): Result<NormalisedPhone, PhoneNumberError> {
   const compact = raw.replace(SEPARATORS, "");
+  if (!INTERNATIONAL_PREFIX.test(compact)) return withPlan(country, compact);
+  const international = compact.replace(INTERNATIONAL_PREFIX, "");
+  for (const [planCountry, plan] of Object.entries(NUMBERING_PLANS) as [Country, NumberingPlan][]) {
+    if (international.startsWith(plan.callingCode)) {
+      return withPlan(planCountry, international.slice(plan.callingCode.length));
+    }
+  }
+  return err({ kind: "invalid" });
+}
+
+function withPlan(country: Country, national: string): Result<NormalisedPhone, PhoneNumberError> {
   const plan = NUMBERING_PLANS[country];
-  if (!new RegExp(`^\\d{${String(plan.digits)}}$`).test(compact)) return err({ kind: "invalid" });
-  return ok({ phone: `+${plan.callingCode}${compact}` as PhoneE164, country });
+  if (national.length !== plan.digits || !/^\d+$/.test(national)) return err({ kind: "invalid" });
+  return ok({ phone: `+${plan.callingCode}${national}` as PhoneE164, country });
 }

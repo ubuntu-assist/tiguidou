@@ -30,8 +30,6 @@ auth-telephone.feature: Trop de tentatives
 auth-telephone.feature: Un code ne sert qu'une seule fois
 auth-telephone.feature: Un nouveau code remplace le précédent
 auth-telephone.feature: Une connexion internet partagée reste utilisable sous la limite
-auth-telephone.feature: Variantes de saisie d'un numéro camerounais
-auth-telephone.feature: Variantes de saisie d'un numéro ivoirien
 conformite.feature: Estimation avec une correspondance de calibration provisoire
 conformite.feature: La suppression du compte efface aussi les enregistrements gardés pour la calibration
 conformite.feature: Suppression du compte

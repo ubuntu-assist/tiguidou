@@ -28,6 +28,10 @@ When("{word} saisit son numéro", function (this: TiguidouWorld, name: string) {
   enterNumber.call(this, name);
 });
 
+When("{word} saisit le numéro {string}", function (this: TiguidouWorld, name: string, raw: string) {
+  enterNumber.call(this, name, raw);
+});
+
 Then("le numéro enregistré est {string}", function (this: TiguidouWorld, expected: string) {
   assert.ok(this.phoneEntry, "no number was entered");
   assert.ok(this.phoneEntry.ok, `the number was refused: ${JSON.stringify(this.phoneEntry)}`);
