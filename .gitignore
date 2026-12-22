@@ -26,3 +26,11 @@ evals/data/
 *.mp3
 *.m4a
 *.webm
+
+# Brand kit (copy only the assets you need into packages/ui/assets and apps/web/public)
+tiguidou-identite/
+
+# Next.js
+.next/
+next-env.d.ts
+.lighthouse/

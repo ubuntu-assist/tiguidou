@@ -1,0 +1,20 @@
+/*
+ * Self-hosted subsets (SIL OFL, licences next to the files): Basic Latin, Latin-1 Supplement, Œ œ Ÿ, ’ ‘ “ ”,
+ * – — …, narrow no-break space (docs/09). Atkinson Hyperlegible Next is not here yet: body text uses the fallback
+ * stack of --tg-font-text until its files are added.
+ */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./fonts/bricolage-grotesque/BricolageGrotesque-SemiBold.subset.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/bricolage-grotesque/BricolageGrotesque-Bold.subset.woff2") format("woff2");
+}

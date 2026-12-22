@@ -1,0 +1,41 @@
+/* Generated from packages/ui/src/tokens.ts by `pnpm --filter @tiguidou/ui tokens:gen`. Do not edit. */
+:root {
+  --tg-indigo: #23206B;
+  --tg-rose: #FF5C8A;
+  --tg-rose-deep: #D6245E;
+  --tg-mint: #7FE0C2;
+  --tg-night: #12112E;
+  --tg-slate: #4A4A5E;
+  --tg-paper: #FAF6EF;
+  --tg-label: #6A6880;
+  --tg-line: #E7DECF;
+  --tg-white: #FFFFFF;
+  --tg-font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --tg-font-text: "Atkinson Hyperlegible Next", Roboto, "Noto Sans", system-ui, "Segoe UI", Arial, sans-serif;
+  --tg-radius-sm: 8px;
+  --tg-radius-md: 14px;
+  --tg-radius-lg: 20px;
+  --tg-radius-pill: 999px;
+  --tg-space: 4px;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-indigo: var(--tg-indigo);
+  --color-rose: var(--tg-rose);
+  --color-rose-deep: var(--tg-rose-deep);
+  --color-mint: var(--tg-mint);
+  --color-night: var(--tg-night);
+  --color-slate: var(--tg-slate);
+  --color-paper: var(--tg-paper);
+  --color-label: var(--tg-label);
+  --color-line: var(--tg-line);
+  --color-white: var(--tg-white);
+  --font-display: var(--tg-font-display);
+  --font-text: var(--tg-font-text);
+  --radius-sm: var(--tg-radius-sm);
+  --radius-md: var(--tg-radius-md);
+  --radius-lg: var(--tg-radius-lg);
+  --radius-pill: var(--tg-radius-pill);
+  --spacing: var(--tg-space);
+}
