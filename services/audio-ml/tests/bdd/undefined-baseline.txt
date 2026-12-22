@@ -1,6 +1,6 @@
 # @py scenarios that are allowed to be undefined (not implemented yet).
 # One "<feature file>: <scenario name>" per line. This list may only shrink: when you implement a scenario,
-# remove its line. Rewrite it with: pnpm test:bdd:py:check -- --bdd-update-baseline (then review the diff).
+# remove its line. Rewrite it with: pnpm test:bdd:py:check --bdd-update-baseline (then review the diff).
 analyse-audio.feature: Débit de parole mesuré sur un extrait de référence
 analyse-audio.feature: Enregistrement trop bruité
 analyse-audio.feature: Les pauses longues sont comptées
