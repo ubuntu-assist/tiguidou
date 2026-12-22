@@ -33,6 +33,12 @@ export type LoadError =
       readonly skill: Skill;
       readonly defect: TableDefect;
     }
+  | {
+      readonly kind: "same_effective_date";
+      readonly exam: TargetExam;
+      readonly versions: readonly string[];
+      readonly effectiveFrom: string;
+    }
   | { readonly kind: "unverified"; readonly specs: readonly SpecRef[] };
 
 export type LoadResult<T> =
@@ -114,8 +120,8 @@ const documentSchema = z.strictObject({
 type SpecDocument = z.infer<typeof documentSchema>;
 
 /**
- * Checks parsed spec documents (YAML, see ./yaml), then every NCLC table in every environment (./table), then
- * applies the environment rule: staging and production refuse
+ * Checks parsed spec documents (YAML, see ./yaml), then every NCLC table in every environment (./table), then that
+ * no two versions of an exam take effect the same day, then applies the environment rule: staging and production refuse
  * any spec without a verification date; local and test load it with a warning (docs/02).
  */
 export function loadExamSpecs(
@@ -144,6 +150,9 @@ export function loadExamSpecs(
     }
   }
 
+  const sameDay = findSameEffectiveDate(specs);
+  if (sameDay !== null) return { ok: false, error: sameDay };
+
   const unverified = specs.filter((spec) => spec.verifiedOn === null);
   if (unverified.length > 0 && (options.appEnv === "staging" || options.appEnv === "production")) {
     return {
@@ -166,11 +175,30 @@ export function describeLoadError(error: LoadError): string {
       return `spécification illisible n° ${String(error.index + 1)} : ${error.issues}`;
     case "invalid_table":
       return `table NCLC invalide : ${error.spec.exam} ${error.spec.version} ${error.skill}, ${describeTableDefect(error.defect)}`;
+    case "same_effective_date":
+      return `deux versions en vigueur le même jour : ${error.exam} ${joinFrench(error.versions)} depuis le ${error.effectiveFrom}`;
     case "unverified":
       return error.specs
         .map((spec) => `spécification non vérifiée : ${spec.exam} ${spec.version}`)
         .join("\n");
   }
+}
+
+/** Two versions of an exam in effect from the same date would make the version in effect ambiguous (docs/02). */
+function findSameEffectiveDate(specs: readonly ExamSpec[]): LoadError | null {
+  for (const spec of specs) {
+    const versions = specs
+      .filter((other) => other.exam === spec.exam && other.effectiveFrom === spec.effectiveFrom)
+      .map((other) => other.version);
+    if (versions.length > 1) {
+      return { kind: "same_effective_date", exam: spec.exam, versions, effectiveFrom: spec.effectiveFrom };
+    }
+  }
+  return null;
+}
+
+function joinFrench(items: readonly string[]): string {
+  return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} et ${items.at(-1) ?? ""}`;
 }
 
 function toExamSpec(document: SpecDocument): ExamSpec {

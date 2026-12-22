@@ -54,14 +54,6 @@ describe("specInEffect", () => {
     expect(specInEffect([], "TEF_CANADA", new Date("2026-01-14T12:00:00Z")).ok).toBe(false);
   });
 
-  it("prefers the later version name when two versions take effect the same day", () => {
-    const sameDay = [spec("2027-02", "2027-03-10"), spec("2027-02b", "2027-03-10")];
-    expect(specInEffect(sameDay, "TCF_CANADA", new Date("2027-04-01T00:00:00Z"))).toMatchObject({
-      ok: true,
-      value: { version: "2027-02b" },
-    });
-  });
-
   it("explains the refusal in French", () => {
     expect(describeSpecChoiceError({ kind: "none_in_effect", exam: "TCF_CANADA", date: "2026-01-14" })).toBe(
       "aucune spécification en vigueur : TCF_CANADA au 2026-01-14",

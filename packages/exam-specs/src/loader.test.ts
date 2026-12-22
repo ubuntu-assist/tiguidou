@@ -68,7 +68,7 @@ describe("loadExamSpecs", () => {
       const result = load(
         [
           document({ verified_on: null }),
-          document({ version: "2027-02", verified_on: "2027-02-10" }),
+          document({ version: "2027-02", effective_from: "2027-03-10", verified_on: "2027-02-10" }),
           document({ exam: "TEF_CANADA", verified_on: null }),
         ],
         appEnv,
@@ -97,8 +97,8 @@ describe("loadExamSpecs", () => {
     const result = load(
       [
         document({ verified_on: null }),
-        document({ version: "2027-02" }),
-        document({ version: "2028-01", verified_on: null }),
+        document({ version: "2027-02", effective_from: "2027-03-10" }),
+        document({ version: "2028-01", effective_from: "2028-01-15", verified_on: null }),
       ],
       appEnv,
       warnings,
@@ -148,6 +148,48 @@ describe("loadExamSpecs", () => {
     },
   );
 
+  it("refuses a table whose top row stops below the declared score_max", () => {
+    const short = { EO: { score_max: 20, nclc: [{ nclc: 10, min: 16, max: 19 }] } };
+    const result = load([document({ skills: short })]);
+    expect(result.ok || describeLoadError(result.error)).toBe(
+      "table NCLC invalide : TCF_CANADA 2026-01 EO, la note 20 n'a pas de niveau",
+    );
+  });
+
+  it("names every version in effect from the same date", () => {
+    const result = load([
+      document({ version: "a", effective_from: "2027-03-10" }),
+      document({ version: "b", effective_from: "2027-03-10" }),
+      document({ version: "c", effective_from: "2027-03-10" }),
+    ]);
+    expect(result.ok || describeLoadError(result.error)).toBe(
+      "deux versions en vigueur le même jour : TCF_CANADA a, b et c depuis le 2027-03-10",
+    );
+  });
+
+  it("refuses two versions of an exam in effect from the same date, naming both", () => {
+    const result = load([
+      document({ version: "2027-02", effective_from: "2027-03-10" }),
+      document({ exam: "TEF_CANADA", version: "2027-02", effective_from: "2027-03-10" }),
+      document({ version: "2027-02b", effective_from: "2027-03-10" }),
+    ]);
+
+    expect(result).toEqual({
+      ok: false,
+      error: {
+        kind: "same_effective_date",
+        exam: "TCF_CANADA",
+        versions: ["2027-02", "2027-02b"],
+        effectiveFrom: "2027-03-10",
+      },
+    });
+    if (!result.ok) {
+      expect(describeLoadError(result.error)).toBe(
+        "deux versions en vigueur le même jour : TCF_CANADA 2027-02 et 2027-02b depuis le 2027-03-10",
+      );
+    }
+  });
+
   it.each([
     ["an unknown exam", { exam: "DELF" }],
     ["a missing source", { source: undefined }],
@@ -157,6 +199,7 @@ describe("loadExamSpecs", () => {
     ["min above max", { skills: { EO: { score_max: 20, nclc: [{ nclc: 9, min: 15, max: 14 }] } } }],
     ["an unknown skill", { skills: { XX: { score_max: 20, nclc: [{ nclc: 9, min: 0, max: 20 }] } } }],
     ["an unknown field", { verifed_on: null }],
+    ["a skill without score_max", { skills: { EO: { nclc: [{ nclc: 10, min: 16, max: 20 }] } } }],
   ])("refuses a document with %s", (_case, overrides) => {
     const result = load([document(overrides)]);
 

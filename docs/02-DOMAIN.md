@@ -93,9 +93,11 @@ skills:
   `exam-specs.feature`). An unknown or missing `APP_ENV` refuses to start (feature `configuration.feature`).
 - **Version in effect:** an attempt uses the latest spec of its exam whose `effective_from` ≤ the attempt's start
   date (calendar dates compared in UTC). In `local`/`test` unverified specs count; in `staging`/`production` they
-  never load. No spec in effect → the attempt is refused. The attempt keeps its `spec_version`; its evaluation is
+  never load. No spec in effect → the attempt is refused. Two versions of the same exam with the same
+  `effective_from` are a load error naming both. The attempt keeps its `spec_version`; its evaluation is
   converted with that version's table, even if a newer version applies by the time grading ends.
-- **Table checks at load (every environment):** bounds are integers with min ≤ max inside `0..score_max`; an NCLC
+- **Table checks at load (every environment):** `score_max` is required for each skill of a spec file (only the
+  test-table steps of a scenario may infer it); bounds are integers with min ≤ max inside `0..score_max`; an NCLC
   level appears once per skill; the rows cover every integer score from the lowest `min` to `score_max` with no gap
   and no overlap (the highest row reaches `score_max`; a score below the lowest `min` is « sous NCLC n »).
 - **Conversion:** the calibrated raw score is rounded to the nearest integer (half up: 13,5 → 14), then looked up;
