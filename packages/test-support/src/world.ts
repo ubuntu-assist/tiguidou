@@ -11,6 +11,8 @@ import type {
   NclcConversion,
   NclcConversionError,
   NclcTableRow,
+  NormalisedPhone,
+  PhoneNumberError,
   Result,
   SpecChoiceError,
   StartOralAttemptOutcome,
@@ -60,4 +62,8 @@ export class TiguidouWorld extends World {
   oralStart: StartOralAttemptOutcome | undefined;
   /** Set when the candidate declined the voice consent. */
   consentDeclined: VoiceConsentDeclined | undefined;
+  /** People of the scenario and the number they type, as « Aïcha a le numéro "…" au Cameroun » set them. */
+  readonly people = new Map<string, { readonly raw: string; readonly country: Country }>();
+  /** Outcome of the last number entered. */
+  phoneEntry: Result<NormalisedPhone, PhoneNumberError> | undefined;
 }

@@ -19,7 +19,6 @@ auth-telephone.feature: Le code est envoyé sur WhatsApp par défaut
 auth-telephone.feature: Le message du code met en garde contre le partage
 auth-telephone.feature: Le renvoi par SMS compte comme une nouvelle demande
 auth-telephone.feature: Le SMS est proposé si WhatsApp ne peut pas livrer le code
-auth-telephone.feature: Normalisation d'un numéro camerounais
 auth-telephone.feature: Normalisation d'un numéro ivoirien
 auth-telephone.feature: Nouvelle demande dès la fin du blocage
 auth-telephone.feature: Numéro camerounais invalide
