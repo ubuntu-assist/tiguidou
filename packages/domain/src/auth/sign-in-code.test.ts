@@ -46,6 +46,10 @@ function setup(options: { failing?: OtpChannel[]; candidates?: Candidate[] } = {
       findLatest: (phone: PhoneE164) =>
         Promise.resolve([...challenges.values()].filter((c) => c.phone === phone).at(-1) ?? null),
       findById: (id: string) => Promise.resolve(challenges.get(id) ?? null),
+      findByCodeHash: (phone: PhoneE164, codeHash: string) =>
+        Promise.resolve(
+          [...challenges.values()].find((c) => c.phone === phone && c.codeHash === codeHash) ?? null,
+        ),
       save: (c: OtpChallenge) => {
         challenges.set(c.id, c);
         return Promise.resolve();
@@ -250,7 +254,7 @@ describe("verifySignInCode", () => {
     await t.request();
     const code = t.lastCode();
     await t.verify(code);
-    expect(await t.verify(code)).toEqual({ ok: false, error: { kind: "no_code" } });
+    expect(await t.verify(code)).toEqual({ ok: false, error: { kind: "no_longer_valid" } });
   });
 
   it("refuses the previous code once a new one was sent, and the new one stays valid", async () => {
@@ -261,7 +265,9 @@ describe("verifySignInCode", () => {
     await t.request();
     const second = t.lastCode();
     t.advance(MINUTE);
-    expect((await t.verify(first)).ok).toBe(false);
+    expect(await t.verify(first)).toEqual({ ok: false, error: { kind: "no_longer_valid" } });
+    // A replaced code is not a guess: it does not use up an attempt on the new code.
+    expect(await t.verify("000000")).toEqual({ ok: false, error: { kind: "wrong_code", attemptsLeft: 4 } });
     expect((await t.verify(second)).ok).toBe(true);
   });
 
@@ -296,7 +302,8 @@ describe("messages (docs/12 § Sign-in copy)", () => {
     [{ kind: "wrong_code", attemptsLeft: 4 }, "Code incorrect. Il te reste 4 essais."],
     [{ kind: "wrong_code", attemptsLeft: 1 }, "Code incorrect. Il te reste 1 essai."],
     [{ kind: "expired" }, "Ce code a expiré. Demande un nouveau code."],
-    [{ kind: "no_code" }, "Ce code a expiré. Demande un nouveau code."],
+    [{ kind: "no_code" }, "Ce code n'est plus valable. Demande un nouveau code."],
+    [{ kind: "no_longer_valid" }, "Ce code n'est plus valable. Demande un nouveau code."],
     [{ kind: "locked", retryInMinutes: 15 }, "Trop d'essais. Réessaie dans 15 minutes."],
     [{ kind: "locked", retryInMinutes: 1 }, "Trop d'essais. Réessaie dans 1 minute."],
   ] as const)("verify error %j", (error, text) => {

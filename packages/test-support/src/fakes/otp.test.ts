@@ -44,6 +44,8 @@ describe("InMemoryOtpChallengeRepository", () => {
     expect((await repository.findLatest(phone))?.id).toBe("b");
     expect(await repository.findLatest("+2250708123456" as PhoneE164)).toBeNull();
     expect(await repository.findById("a" as OtpChallengeId)).toEqual(challenge("a", "2027-03-01T09:00:00Z"));
+    expect((await repository.findByCodeHash(phone, "h"))?.phone).toBe(phone);
+    expect(await repository.findByCodeHash(phone, "other")).toBeNull();
   });
 });
 

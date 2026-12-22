@@ -142,6 +142,7 @@ export interface VerifySignInCodeInput {
 
 export type VerifyCodeError =
   | { readonly kind: "no_code" }
+  | { readonly kind: "no_longer_valid" }
   | { readonly kind: "expired" }
   | { readonly kind: "wrong_code"; readonly attemptsLeft: number }
   | { readonly kind: "locked"; readonly retryInMinutes: number };
@@ -160,10 +161,13 @@ export const verifySignInCode =
     if (challenge.lockedUntil && now < challenge.lockedUntil) {
       return err({ kind: "locked", retryInMinutes: minutesUntil(challenge.lockedUntil, now) });
     }
-    if (challenge.status !== "active") return err({ kind: "no_code" });
+    if (challenge.status !== "active") return err({ kind: "no_longer_valid" });
     if (now >= challenge.expiresAt) return err({ kind: "expired" });
 
     if (!deps.hasher.matches(input.code, challenge.codeHash)) {
+      // A code this phone received before (used or replaced) is not a guess: refused without using an attempt.
+      const earlier = await deps.challenges.findByCodeHash(input.phone, deps.hasher.hash(input.code));
+      if (earlier && earlier.id !== challenge.id) return err({ kind: "no_longer_valid" });
       return wrongCode(deps, challenge, now);
     }
     await deps.challenges.save({ ...challenge, status: "consumed" });
@@ -215,10 +219,11 @@ export function describeVerifyCodeError(error: VerifyCodeError): string {
   switch (error.kind) {
     case "wrong_code":
       return `Code incorrect. Il te reste ${plural(error.attemptsLeft, "essai", "essais")}.`;
-    // TODO(copy): a used or replaced code (no_code) has no approved message yet; it reuses the expired one.
     case "expired":
-    case "no_code":
       return "Ce code a expiré. Demande un nouveau code.";
+    case "no_code":
+    case "no_longer_valid":
+      return "Ce code n'est plus valable. Demande un nouveau code.";
     case "locked":
       return tooManyAttempts(error.retryInMinutes);
   }
@@ -229,12 +234,10 @@ export function describeRequestCodeError(error: RequestCodeError, country: Count
     case "locked":
       return tooManyAttempts(error.retryInMinutes);
     case "phone_limit":
-      // TODO(copy): provisional wording, awaiting PO approval.
       return `Tu as demandé trop de codes. Tu pourras en redemander un à ${formatTime(error.retryAt, country)}.`;
     case "connection_limit":
       return "Trop de demandes depuis cette connexion. Réessaie un peu plus tard.";
     case "undeliverable":
-      // TODO(copy): the SMS failure wording is provisional, awaiting PO approval.
       return error.offer ?? "Le code n'a pas pu être envoyé. Réessaie un peu plus tard.";
   }
 }

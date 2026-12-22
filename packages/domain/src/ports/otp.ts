@@ -22,6 +22,8 @@ export interface OtpChallengeRepository {
   /** Inserts or replaces by id. */
   save(challenge: OtpChallenge): Promise<void>;
   findById(id: OtpChallengeId): Promise<OtpChallenge | null>;
+  /** A challenge of this phone whose code has this keyed hash (to tell a used or replaced code from a guess). */
+  findByCodeHash(phone: PhoneE164, codeHash: string): Promise<OtpChallenge | null>;
 }
 
 export interface OtpRequestLog {

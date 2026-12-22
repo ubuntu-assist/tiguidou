@@ -154,13 +154,11 @@ Fonctionnalité: Connexion par numéro de téléphone
       Quand elle saisit le code 6 minutes plus tard
       Alors la connexion est refusée avec le message « Ce code a expiré. Demande un nouveau code. »
 
-    @wip
     Scénario: Un code ne sert qu'une seule fois
       Étant donné qu'Aïcha s'est connectée avec le code reçu
       Quand ce même code est saisi à nouveau pour son numéro
       Alors la connexion est refusée avec le message « Ce code n'est plus valable. Demande un nouveau code. »
 
-    @wip
     Scénario: Un nouveau code remplace le précédent
       Étant donné qu'Aïcha a demandé un code de connexion à 9 h 00
       Et qu'elle a demandé un nouveau code à 9 h 02

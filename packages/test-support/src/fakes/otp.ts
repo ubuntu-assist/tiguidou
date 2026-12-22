@@ -56,6 +56,11 @@ export class InMemoryOtpChallengeRepository implements OtpChallengeRepository {
     return Promise.resolve(row === undefined ? null : structuredClone(row));
   }
 
+  findByCodeHash(phone: PhoneE164, codeHash: string): Promise<OtpChallenge | null> {
+    const row = [...this.#rows.values()].find((r) => r.phone === phone && r.codeHash === codeHash);
+    return Promise.resolve(row === undefined ? null : structuredClone(row));
+  }
+
   save(challenge: OtpChallenge): Promise<void> {
     this.#rows.set(challenge.id, structuredClone(challenge));
     return Promise.resolve();
