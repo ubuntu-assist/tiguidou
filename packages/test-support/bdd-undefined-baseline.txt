@@ -51,7 +51,6 @@ diagnostic.feature: Expression orale trop courte
 diagnostic.feature: La compétence limitante est mise en avant
 diagnostic.feature: Reprise d'un diagnostic interrompu
 diagnostic.feature: Un seul diagnostic complet gratuit par période de 30 jours
-exam-specs.feature: Aucune spécification n'est encore en vigueur
 exam-specs.feature: Chaque évaluation garde la version de spécification utilisée
 examinateur-oral-tcf.feature: Audio de mauvaise qualité
 examinateur-oral-tcf.feature: Bascule en mode tour par tour
