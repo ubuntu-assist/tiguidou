@@ -32,6 +32,10 @@ describe("buildEvaluationReport", () => {
     expect(JSON.stringify(report)).not.toMatch(/NCLC \d/);
   });
 
+  it("shows a single-level range as one level, never « NCLC 8–8 »", () => {
+    expect(shown({ nclcRange: { min: 8, max: 8 } }).level).toEqual({ kind: "range", text: "NCLC 8" });
+  });
+
   it("shows a one-level-wide range and offers nothing", () => {
     expect(shown({ nclcRange: { min: 8, max: 9 } })).toMatchObject({ level: { kind: "range" }, offers: [] });
   });

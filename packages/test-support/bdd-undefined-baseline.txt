@@ -15,7 +15,6 @@ auth-telephone.feature: Trop de tentatives
 conformite.feature: Demande de consentement avant le premier enregistrement
 conformite.feature: Estimation avec une correspondance de calibration provisoire
 conformite.feature: La suppression du compte efface aussi les enregistrements gardés pour la calibration
-conformite.feature: Largeur maximale d'une fourchette affichée en chiffres
 conformite.feature: Les mentions obligatoires passent la vérification
 conformite.feature: Refus du consentement
 conformite.feature: Rejet des formulations interdites dans les textes publiés

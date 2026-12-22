@@ -49,6 +49,10 @@ Then("elle voit la confiance {string}", function (this: TiguidouWorld, confidenc
   assert.equal(currentReport(this).confidence, confidence);
 });
 
+Then("le rapport affiche {string}", function (this: TiguidouWorld, level: string) {
+  assert.equal(currentReport(this).level.text, level);
+});
+
 Then("aucun niveau NCLC chiffré n'est affiché", function (this: TiguidouWorld) {
   const numeric = reportTexts(currentReport(this)).filter((text) => /NCLC \d/.test(text));
   assert.deepEqual(numeric, [], "the report shows a numeric NCLC level");

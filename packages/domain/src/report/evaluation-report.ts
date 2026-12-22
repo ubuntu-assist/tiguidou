@@ -35,7 +35,7 @@ export function buildEvaluationReport(
   return {
     level: tooUncertain
       ? { kind: "too_uncertain", text: TOO_UNCERTAIN }
-      : { kind: "range", text: `NCLC ${String(min)}–${String(max)}` },
+      : { kind: "range", text: min === max ? `NCLC ${String(min)}` : `NCLC ${String(min)}–${String(max)}` },
     estimateLabel: ESTIMATE_LABEL,
     confidence: CONFIDENCE_LABELS[evaluation.confidence],
     offers: tooUncertain ? ["redo_task"] : [],
