@@ -56,11 +56,18 @@ NCLC (not "CLB" in French copy), « expression orale », « compréhension écri
 
 ## Sign-in copy (auth-telephone.feature)
 - Invalid number: « Ce numéro n'est pas valide. » Other country: « Tiguidou est disponible au Cameroun et en Côte d'Ivoire pour l'instant. »
-- Code message (SMS and WhatsApp, SIM-swap aware): « Ton code Tiguidou : {code}. Il expire dans {expiry} minutes. Ne le partage avec personne, même pas avec quelqu'un qui dit travailler pour Tiguidou. »
-- Wrong code: « Code incorrect. Il te reste {n} essais. » Expired: « Ce code a expiré. Demande un nouveau code. »
-- Lockout: « Trop d'essais. Réessaie dans {m} minutes. » (real remaining minutes, rounded up)
-- Per-phone limit: tells the time a new code can be requested; per-connection limit: « Trop de demandes depuis cette connexion. Réessaie un peu plus tard. »
+- Code message (SIM-swap aware), same wording on both channels: « Ton code Tiguidou : {code}. Il expire dans {expiry} minutes. Ne le partage avec personne, y compris quelqu'un qui dit travailler pour Tiguidou. »
+  - **SMS:** GSM 7-bit characters only and ≤ 160 characters (one SMS): plain spaces, no « ê » or other characters
+    outside the GSM alphabet, which would switch to UCS-2 (70 characters per segment) and triple the cost.
+  - **WhatsApp:** docs/12 typography (no-break space before « : »).
+- Wrong code: « Code incorrect. Il te reste {n} essais. » (« 1 essai »). Expired: « Ce code a expiré. Demande un nouveau code. »
+  Used, replaced or never requested: « Ce code n'est plus valable. Demande un nouveau code. »
+- Lockout: « Trop d'essais. Réessaie dans {m} minutes. » (real remaining minutes, rounded up; « 1 minute »)
+- Per-phone limit: « Tu as demandé trop de codes. Tu pourras en redemander un à {heure}. »
+  Per-connection limit: « Trop de demandes depuis cette connexion. Réessaie un peu plus tard. »
 - WhatsApp delivery failed: button « Recevoir le code par SMS » (never sent automatically).
+  SMS delivery failed: « Le code n'a pas pu être envoyé. Réessaie un peu plus tard. »
+- Onboarding: « Où vis-tu ? » with the country of the phone number preselected (it sets currency and time zone).
 
 ## Sample strings
 - Diagnostic CTA: « Commence le diagnostic gratuit »

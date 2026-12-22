@@ -5,6 +5,9 @@ anti-recitation.feature: Pas de relance spéciale sous le seuil
 anti-recitation.feature: Relance spontanée après un passage récité
 anti-recitation.feature: Répétition d'une même réponse d'une séance à l'autre
 anti-recitation.feature: Section spontanéité dans le rapport
+auth-telephone.feature: Le renvoi par SMS compte comme une nouvelle demande
+auth-telephone.feature: Première connexion avec un numéro de l'autre pays de lancement
+auth-telephone.feature: Un envoi échoué ne compte pas dans la limite
 conformite.feature: Estimation avec une correspondance de calibration provisoire
 conformite.feature: La suppression du compte efface aussi les enregistrements gardés pour la calibration
 conformite.feature: Suppression du compte
@@ -36,6 +39,7 @@ diagnostic-comprehension.feature: Un item sans niveau CECR n'est jamais proposé
 diagnostic.feature: Consentement avant l'oral du diagnostic
 diagnostic.feature: Expression orale trop courte
 diagnostic.feature: La compétence limitante est mise en avant
+diagnostic.feature: Le pays de résidence est présélectionné d'après le numéro
 diagnostic.feature: Profil à compléter avant de commencer le diagnostic
 diagnostic.feature: Reprise d'un diagnostic interrompu
 diagnostic.feature: Un seul diagnostic complet gratuit par période de 30 jours

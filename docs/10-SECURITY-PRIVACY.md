@@ -54,12 +54,18 @@
 - OTP: 6 digits from a secure random source, stored as HMAC-SHA256 with a server-side secret (`OTP_PEPPER`), never
   plain SHA or bcrypt; valid strictly before its 5-minute expiry; single use; a new code invalidates the previous one.
   5 wrong codes → code invalidated and a **15-minute lockout** for that phone (all channels). Requests limited to
-  **3 codes per phone per rolling hour** (an SMS resend after a WhatsApp failure counts) and **60 per IP per hour**:
+  **3 codes per phone per rolling hour** (a send the provider reports as failed does not count; the SMS resend
+  after it does) and **60 per IP per hour**:
   the per-IP limit is only an anti-abuse ceiling, because mobile operators in CM and CI put many subscribers behind
   one shared address (carrier-grade NAT), and cybercafés do too. The per-phone limit is the real protection.
   WhatsApp is the default channel; if delivery fails, SMS is offered, never sent automatically. SIM-swap aware copy
   (docs/12).
 - IP addresses for rate limiting: only a salted hash, kept for the one-hour window, salt rotated daily.
+- `OTP_PEPPER` and `SESSION_SECRET`: startup fails in staging and production if either is missing or shorter than
+  32 bytes. Local and test installations may run without them (a fixed development value is used).
+- Test-only endpoint (e2e reads the last code sent): exists only when `APP_ENV` is `local` or `test` **and** the
+  request carries the `E2E_TEST_TOKEN` header value; otherwise it answers 404. A unit test proves the 404 in staging
+  and production.
 - Phone numbers normalised to E.164: CM +237 (9 digits), CI +225 (10 digits).
 - Sessions: httpOnly, secure, SameSite=Lax cookie; rotated at sign-in; 30-day sliding expiry.
 - Webhooks: signature verification + status re-check; replay protection.

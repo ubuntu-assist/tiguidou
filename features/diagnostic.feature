@@ -53,7 +53,13 @@ Fonctionnalité: Diagnostic NCLC gratuit
       Et qu'il n'a pas encore renseigné son nom, son examen visé ni son objectif NCLC
       Quand Koffi demande à commencer le diagnostic
       Alors le diagnostic ne commence pas
-      Et on lui demande d'abord son nom, son examen visé et son objectif NCLC
+      Et on lui demande d'abord son nom, son pays, son examen visé et son objectif NCLC
+
+    Scénario: Le pays de résidence est présélectionné d'après le numéro
+      Étant donné que Moussa vient de créer son compte avec un numéro ivoirien
+      Quand on lui demande « Où vis-tu ? »
+      Alors "Côte d'Ivoire" est présélectionné
+      Et le pays qu'il choisit fixe sa devise et son fuseau horaire
 
   Règle: Une estimation fragile n'est pas présentée comme précise
 

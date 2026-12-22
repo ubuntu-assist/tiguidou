@@ -19,6 +19,7 @@ Fonctionnalité: Connexion par numéro de téléphone
       Quand Koffi saisit son numéro
       Alors le numéro enregistré est "+2250708123456"
 
+    @wip
     Plan du scénario: Variantes de saisie d'un numéro camerounais
       Quand Aïcha saisit le numéro "<saisie>"
       Alors le numéro enregistré est "+237677123456"
@@ -31,7 +32,10 @@ Fonctionnalité: Connexion par numéro de téléphone
         | 677.12.34.56        |
         | 6-77-12-34-56       |
         | +237.677.12.34.56   |
+        | 237677123456        |
+        | 237 6 77 12 34 56   |
 
+    @wip
     Plan du scénario: Variantes de saisie d'un numéro ivoirien
       Étant donné que Koffi a le numéro "07 08 12 34 56" en Côte d'Ivoire
       Quand Koffi saisit le numéro "<saisie>"
@@ -44,6 +48,12 @@ Fonctionnalité: Connexion par numéro de téléphone
         | 00225 07 08 12 34 56 |
         | 07.08.12.34.56       |
         | 07-08-12-34-56       |
+        | 2250708123456        |
+        | 225 07 08 12 34 56   |
+
+    Scénario: Numéro de l'autre pays de lancement
+      Quand Aïcha saisit le numéro "+225 07 08 12 34 56"
+      Alors le numéro enregistré est "+2250708123456"
 
   Règle: Seuls les numéros du Cameroun et de la Côte d'Ivoire sont acceptés
 
@@ -100,10 +110,21 @@ Fonctionnalité: Connexion par numéro de téléphone
       Quand Aïcha demande un code de connexion par "WhatsApp"
       Alors un code lui est envoyé sur WhatsApp
 
+    @wip
     Scénario: Le message du code met en garde contre le partage
       Étant donné que le prochain code de connexion généré est "482913"
       Quand Aïcha demande un code de connexion
-      Alors le message envoyé est « Ton code Tiguidou : 482913. Il expire dans 5 minutes. Ne le partage avec personne, même pas avec quelqu'un qui dit travailler pour Tiguidou. »
+      # WhatsApp : espace insécable avant « : » (docs/12)
+      Alors le message envoyé est « Ton code Tiguidou : 482913. Il expire dans 5 minutes. Ne le partage avec personne, y compris quelqu'un qui dit travailler pour Tiguidou. »
+      Et la vérification de contenu l'accepte
+
+    @wip
+    Scénario: Le message SMS du code tient en un seul SMS
+      Étant donné que le prochain code de connexion généré est "482913"
+      Quand Aïcha demande un code de connexion par "SMS"
+      # SMS : espaces simples, alphabet GSM 7 bits uniquement
+      Alors le message envoyé est « Ton code Tiguidou : 482913. Il expire dans 5 minutes. Ne le partage avec personne, y compris quelqu'un qui dit travailler pour Tiguidou. »
+      Et il n'utilise que l'alphabet SMS standard, en 160 caractères au plus
       Et la vérification de contenu l'accepte
 
     Plan du scénario: Code erroné avant la limite
@@ -137,16 +158,18 @@ Fonctionnalité: Connexion par numéro de téléphone
       Quand elle saisit le code 6 minutes plus tard
       Alors la connexion est refusée avec le message « Ce code a expiré. Demande un nouveau code. »
 
+    @wip
     Scénario: Un code ne sert qu'une seule fois
       Étant donné qu'Aïcha s'est connectée avec le code reçu
       Quand ce même code est saisi à nouveau pour son numéro
-      Alors la connexion est refusée
+      Alors la connexion est refusée avec le message « Ce code n'est plus valable. Demande un nouveau code. »
 
+    @wip
     Scénario: Un nouveau code remplace le précédent
       Étant donné qu'Aïcha a demandé un code de connexion à 9 h 00
       Et qu'elle a demandé un nouveau code à 9 h 02
       Quand elle saisit le premier code à 9 h 03
-      Alors la connexion est refusée
+      Alors la connexion est refusée avec le message « Ce code n'est plus valable. Demande un nouveau code. »
       Et le second code reste valable
 
     Scénario: Trop de tentatives
@@ -194,10 +217,17 @@ Fonctionnalité: Connexion par numéro de téléphone
       Alors aucun code n'est envoyé
       Et on lui indique qu'elle pourra en redemander un à 10 h 00
 
-    Scénario: Le renvoi par SMS compte comme une nouvelle demande
-      Étant donné qu'Aïcha a demandé 3 codes de connexion entre 9 h 00 et 9 h 20
-      Et que la livraison WhatsApp du dernier code a échoué
+    Scénario: Un envoi échoué ne compte pas dans la limite
+      Étant donné qu'Aïcha a reçu 2 codes de connexion à 9 h 00 et à 9 h 10
+      Et que l'envoi WhatsApp d'un troisième code a échoué à 9 h 20
       Quand elle choisit « Recevoir le code par SMS » à 9 h 40
+      Alors un code lui est envoyé par SMS
+
+    Scénario: Le renvoi par SMS compte comme une nouvelle demande
+      Étant donné qu'Aïcha a reçu 2 codes de connexion à 9 h 00 et à 9 h 10
+      Et que l'envoi WhatsApp d'un troisième code a échoué à 9 h 20
+      Et qu'elle a reçu le code par SMS à 9 h 40
+      Quand elle demande un code de connexion à 9 h 50
       Alors aucun code n'est envoyé
       Et on lui indique qu'elle pourra en redemander un à 10 h 00
 
@@ -220,6 +250,12 @@ Fonctionnalité: Connexion par numéro de téléphone
       Et elle saisit le code reçu
       Alors un compte candidat est créé pour le numéro "+237677123456" au Cameroun
       Et son nom, son examen visé et son objectif NCLC restent à renseigner
+
+    Scénario: Première connexion avec un numéro de l'autre pays de lancement
+      Étant donné que Moussa a le numéro "+225 07 08 12 34 56" au Cameroun
+      Quand Moussa demande un code de connexion
+      Et il saisit le code reçu
+      Alors un compte candidat est créé pour le numéro "+2250708123456" en Côte d'Ivoire
 
     Scénario: Aucun compte sans code confirmé
       Étant donné qu'aucun compte n'existe pour le numéro d'Aïcha
