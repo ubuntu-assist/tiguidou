@@ -117,6 +117,37 @@ describe("loadExamSpecs", () => {
     expect(warnings).toEqual([]);
   });
 
+  it.each(["local", "test", "staging", "production"] as const)(
+    "refuses an incoherent table in %s",
+    (appEnv) => {
+      const gap = {
+        EO: {
+          score_max: 20,
+          nclc: [
+            { nclc: 10, min: 16, max: 20 },
+            { nclc: 9, min: 14, max: 14 },
+          ],
+        },
+      };
+      const result = load([document({ skills: gap, verified_on: null })], appEnv);
+
+      expect(result).toEqual({
+        ok: false,
+        error: {
+          kind: "invalid_table",
+          spec: { exam: "TCF_CANADA", version: "2026-01" },
+          skill: "EO",
+          defect: { kind: "gap", score: 15 },
+        },
+      });
+      if (!result.ok) {
+        expect(describeLoadError(result.error)).toBe(
+          "table NCLC invalide : TCF_CANADA 2026-01 EO, la note 15 n'a pas de niveau",
+        );
+      }
+    },
+  );
+
   it.each([
     ["an unknown exam", { exam: "DELF" }],
     ["a missing source", { source: undefined }],

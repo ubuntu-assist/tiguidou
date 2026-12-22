@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { checkNclcTable, describeTableDefect, type TableDefect } from "./table";
+
 import {
   type ExamSpec,
   type NclcLevel,
@@ -25,6 +27,12 @@ export interface SpecRef {
 
 export type LoadError =
   | { readonly kind: "invalid_document"; readonly index: number; readonly issues: string }
+  | {
+      readonly kind: "invalid_table";
+      readonly spec: SpecRef;
+      readonly skill: Skill;
+      readonly defect: TableDefect;
+    }
   | { readonly kind: "unverified"; readonly specs: readonly SpecRef[] };
 
 export type LoadResult<T> =
@@ -81,7 +89,8 @@ const documentSchema = z.strictObject({
 type SpecDocument = z.infer<typeof documentSchema>;
 
 /**
- * Checks parsed spec documents (YAML, see ./yaml) and applies the environment rule: staging and production refuse
+ * Checks parsed spec documents (YAML, see ./yaml), then every NCLC table in every environment (./table), then
+ * applies the environment rule: staging and production refuse
  * any spec without a verification date; local and test load it with a warning (docs/02).
  */
 export function loadExamSpecs(
@@ -95,6 +104,19 @@ export function loadExamSpecs(
       return { ok: false, error: { kind: "invalid_document", index, issues: z.prettifyError(parsed.error) } };
     }
     specs.push(toExamSpec(parsed.data));
+  }
+
+  for (const spec of specs) {
+    for (const skill of SKILLS) {
+      const scale = spec.skills[skill];
+      const defect = scale === undefined ? null : checkNclcTable(scale);
+      if (defect !== null) {
+        return {
+          ok: false,
+          error: { kind: "invalid_table", spec: { exam: spec.exam, version: spec.version }, skill, defect },
+        };
+      }
+    }
   }
 
   const unverified = specs.filter((spec) => spec.verifiedOn === null);
@@ -117,6 +139,8 @@ export function describeLoadError(error: LoadError): string {
   switch (error.kind) {
     case "invalid_document":
       return `spécification illisible n° ${String(error.index + 1)} : ${error.issues}`;
+    case "invalid_table":
+      return `table NCLC invalide : ${error.spec.exam} ${error.spec.version} ${error.skill}, ${describeTableDefect(error.defect)}`;
     case "unverified":
       return error.specs
         .map((spec) => `spécification non vérifiée : ${spec.exam} ${spec.version}`)

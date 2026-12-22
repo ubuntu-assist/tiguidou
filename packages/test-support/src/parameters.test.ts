@@ -7,6 +7,7 @@ import {
   parseMontant,
   parseNclc,
   parsePlage,
+  parseSkill,
   parseTelephone,
 } from "./parameters";
 
@@ -96,5 +97,12 @@ describe("parseExam", () => {
     expect(parseExam("TCF_CANADA")).toBe("TCF_CANADA");
     expect(parseExam("TEF_CANADA")).toBe("TEF_CANADA");
     expect(() => parseExam("tcf")).toThrow(/Unknown exam/);
+  });
+});
+
+describe("parseSkill", () => {
+  it("accepts the four skills and refuses anything else", () => {
+    expect(["CO", "CE", "EO", "EE"].map(parseSkill)).toEqual(["CO", "CE", "EO", "EE"]);
+    expect(() => parseSkill("eo")).toThrow(/Unknown skill/);
   });
 });

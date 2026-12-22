@@ -1,16 +1,31 @@
-import { Given, Then, When } from "@cucumber/cucumber";
+import { type DataTable, Given, Then, When } from "@cucumber/cucumber";
 import { describeConfigError, loadConfig } from "@tiguidou/config";
 import { describeLoadError, loadExamSpecs } from "@tiguidou/exam-specs";
 import assert from "node:assert/strict";
 
 import { aSpecDocument } from "../builders";
-import { parseExam } from "../parameters";
+import { parseExam, parseSkill } from "../parameters";
 import type { TiguidouWorld } from "../world";
 
 Given(
   "une spécification {string} version {string} sans date de vérification",
   function (this: TiguidouWorld, exam: string, version: string) {
     this.specDocuments.push(aSpecDocument({ exam: parseExam(exam), version, verified_on: null }));
+  },
+);
+
+Given(
+  "une spécification {string} version {string} dont la table NCLC en {string} est:",
+  function (this: TiguidouWorld, exam: string, version: string, skill: string, table: DataTable) {
+    const rows = nclcRows(table);
+    this.specDocuments.push(
+      aSpecDocument({
+        exam: parseExam(exam),
+        version,
+        // The scenario does not state the scale: its top is the table's top (the scale rule is unit-tested).
+        skills: { [parseSkill(skill)]: { score_max: Math.max(...rows.map((row) => row.max)), nclc: rows } },
+      }),
+    );
   },
 );
 
@@ -42,3 +57,20 @@ Then("un avertissement {string} est journalisé", function (this: TiguidouWorld,
     `no warning containing "${warning}" in ${JSON.stringify(this.warnings)}`,
   );
 });
+
+/** Rows of a « | nclc | min | max | » table, as integers. */
+function nclcRows(table: DataTable): { nclc: number; min: number; max: number }[] {
+  return table.hashes().map((row) => ({
+    nclc: integer(row["nclc"]),
+    min: integer(row["min"]),
+    max: integer(row["max"]),
+  }));
+}
+
+function integer(cell: string | undefined): number {
+  const value = Number(cell);
+  if (cell === undefined || cell.trim() === "" || !Number.isInteger(value)) {
+    throw new Error(`Expected an integer in the NCLC table, got "${String(cell)}"`);
+  }
+  return value;
+}

@@ -3,8 +3,8 @@
  * step into plain values. Business rules (e.g. phone normalisation) stay in the domain: these parsers only check
  * the shape of what a scenario wrote, and return domain value types.
  */
-import type { Country, Currency, Money, NclcLevel, NclcRange, TargetExam } from "@tiguidou/domain";
-import { TARGET_EXAMS } from "@tiguidou/exam-specs";
+import type { Country, Currency, Money, NclcLevel, NclcRange, Skill, TargetExam } from "@tiguidou/domain";
+import { SKILLS, TARGET_EXAMS } from "@tiguidou/exam-specs";
 
 export type { Country, Currency };
 
@@ -117,4 +117,11 @@ export function parseExam(name: string): TargetExam {
   const exam = TARGET_EXAMS.find((candidate) => candidate === name);
   if (exam === undefined) throw new Error(`Unknown exam: "${name}" (expected ${TARGET_EXAMS.join(" or ")})`);
   return exam;
+}
+
+/** "CO", "CE", "EO" or "EE". */
+export function parseSkill(name: string): Skill {
+  const skill = SKILLS.find((candidate) => candidate === name);
+  if (skill === undefined) throw new Error(`Unknown skill: "${name}" (expected ${SKILLS.join(", ")})`);
+  return skill;
 }
