@@ -5,6 +5,7 @@ import type { OtpChallenge, OtpPolicy, OtpRequest } from "../model/otp";
 import type { PhoneE164 } from "../model/phone";
 import type { OtpChannel, OtpMessage } from "../ports/otp-sender";
 import { checkCandidateText } from "../content/check";
+import { fitsInOneSms, isGsm7Basic } from "../messaging/gsm7";
 import { err, ok } from "../result";
 import {
   describeRequestCodeError,
@@ -101,7 +102,7 @@ describe("requestSignInCode", () => {
       value: { channel: "whatsapp", expiresAt: new Date("2027-03-01T09:05:00+01:00") },
     });
     expect(t.sent).toEqual([
-      { phone: AICHA, channel: "whatsapp", code: "100001", text: signInCodeMessage("100001", 5) },
+      { phone: AICHA, channel: "whatsapp", code: "100001", text: signInCodeMessage("100001", 5, "whatsapp") },
     ]);
   });
 
@@ -270,12 +271,25 @@ describe("verifySignInCode", () => {
 });
 
 describe("messages (docs/12 § Sign-in copy)", () => {
-  it("builds the code message with a no-break space before the colon, and it passes the content check", () => {
-    const text = signInCodeMessage("482913", 5);
+  it("builds the WhatsApp message with docs/12 typography, and it passes the content check", () => {
+    const text = signInCodeMessage("482913", 5, "whatsapp");
     expect(text).toBe(
-      "Ton code Tiguidou\u00A0: 482913. Il expire dans 5 minutes. Ne le partage avec personne, même pas avec quelqu'un qui dit travailler pour Tiguidou.",
+      "Ton code Tiguidou\u00A0: 482913. Il expire dans 5 minutes. Ne le partage avec personne, y compris quelqu'un qui dit travailler pour Tiguidou.",
     );
     expect(checkCandidateText(text, { immigrationAdvicePhrases: [] }).ok).toBe(true);
+  });
+
+  it("builds the SMS message with the same wording in plain GSM characters", () => {
+    expect(signInCodeMessage("482913", 5, "sms")).toBe(
+      "Ton code Tiguidou : 482913. Il expire dans 5 minutes. Ne le partage avec personne, y compris quelqu'un qui dit travailler pour Tiguidou.",
+    );
+  });
+
+  it.each([1, 5, 15, 99])("keeps the SMS in one segment with a %d-minute expiry", (minutes) => {
+    const text = signInCodeMessage("999999", minutes, "sms");
+    expect(isGsm7Basic(text)).toBe(true);
+    expect(text.length).toBeLessThanOrEqual(160);
+    expect(fitsInOneSms(text)).toBe(true);
   });
 
   it.each([

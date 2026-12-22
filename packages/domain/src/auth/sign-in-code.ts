@@ -24,11 +24,15 @@ const HOUR_MS = 60 * MINUTE_MS;
 /** The button offered when WhatsApp could not deliver the code; SMS is never sent automatically (docs/10). */
 export const SMS_FALLBACK_OFFER = "Recevoir le code par SMS";
 
-/** The SMS or WhatsApp message (docs/12 § Sign-in copy): SIM-swap aware, U+00A0 before « : ». */
-export function signInCodeMessage(code: string, expiryMinutes: number): string {
+/**
+ * The code message (docs/12 § Sign-in copy, SIM-swap aware), same wording on both channels. The SMS uses only the
+ * GSM 7-bit alphabet so it fits in one SMS (plain space before « : »); WhatsApp keeps docs/12 typography.
+ */
+export function signInCodeMessage(code: string, expiryMinutes: number, channel: OtpChannel): string {
+  const beforeColon = channel === "sms" ? " " : "\u00A0";
   return (
-    `Ton code Tiguidou\u00A0: ${code}. Il expire dans ${String(expiryMinutes)} minutes. ` +
-    "Ne le partage avec personne, même pas avec quelqu'un qui dit travailler pour Tiguidou."
+    `Ton code Tiguidou${beforeColon}: ${code}. Il expire dans ${String(expiryMinutes)} minutes. ` +
+    "Ne le partage avec personne, y compris quelqu'un qui dit travailler pour Tiguidou."
   );
 }
 
@@ -106,7 +110,7 @@ export const requestSignInCode =
       phone: input.phone,
       channel,
       code,
-      text: signInCodeMessage(code, policy.expiryMinutes),
+      text: signInCodeMessage(code, policy.expiryMinutes, channel),
     });
     if (!sent.ok) {
       return err({

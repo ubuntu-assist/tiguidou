@@ -108,7 +108,6 @@ Fonctionnalité: Connexion par numéro de téléphone
       Quand Aïcha demande un code de connexion par "WhatsApp"
       Alors un code lui est envoyé sur WhatsApp
 
-    @wip
     Scénario: Le message du code met en garde contre le partage
       Étant donné que le prochain code de connexion généré est "482913"
       Quand Aïcha demande un code de connexion
@@ -116,7 +115,6 @@ Fonctionnalité: Connexion par numéro de téléphone
       Alors le message envoyé est « Ton code Tiguidou : 482913. Il expire dans 5 minutes. Ne le partage avec personne, y compris quelqu'un qui dit travailler pour Tiguidou. »
       Et la vérification de contenu l'accepte
 
-    @wip
     Scénario: Le message SMS du code tient en un seul SMS
       Étant donné que le prochain code de connexion généré est "482913"
       Quand Aïcha demande un code de connexion par "SMS"

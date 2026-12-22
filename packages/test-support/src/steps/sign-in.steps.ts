@@ -9,6 +9,7 @@ import {
   type Country,
   describeRequestCodeError,
   describeVerifyCodeError,
+  fitsInOneSms,
   formatTime,
   normalisePhoneNumber,
   type OtpChannel,
@@ -186,6 +187,13 @@ Then(/^le message envoyé est « (.+) »$/, function (this: TiguidouWorld, expec
   this.contentCheck = checkCandidateText(message.text, {
     immigrationAdvicePhrases: IMMIGRATION_ADVICE_PHRASES,
   });
+});
+
+Then("il n'utilise que l'alphabet SMS standard, en 160 caractères au plus", function (this: TiguidouWorld) {
+  const message = this.otp.sent.at(-1);
+  assert.ok(message, "no message was sent");
+  assert.equal(message.channel, "sms");
+  assert.ok(fitsInOneSms(message.text), `not a single GSM 7-bit SMS: ${message.text}`);
 });
 
 Then(/^on lui indique « (.+) »$/, function (this: TiguidouWorld, expected: string) {
