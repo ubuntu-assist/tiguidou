@@ -1,8 +1,8 @@
 /*
  * Sign-in with a one-time code (features/auth-telephone.feature, docs/10 § Application security).
  *
- * Request: lockout → per-phone limit (rolling hour) → per-connection ceiling → new code replacing the previous one
- * → send. Verify: lockout → only the latest active code → strict expiry → keyed-hash comparison → wrong codes
+ * Request: lockout → per-phone limit (rolling hour) → per-connection ceiling → send → only if the provider accepted
+ * it, the new code replaces the previous one and the request is counted. Verify: lockout → only the latest active code → strict expiry → keyed-hash comparison → wrong codes
  * counted on the code, the last one invalidating it and locking the phone → single use → candidate created at the
  * first confirmed sign-in.
  */
@@ -90,8 +90,24 @@ export const requestSignInCode =
     const byConnection = await deps.requests.listSince({ connection: input.connection }, hourAgo);
     if (byConnection.length >= policy.maxPerConnectionPerHour) return err({ kind: "connection_limit" });
 
-    if (latest?.status === "active") await deps.challenges.save({ ...latest, status: "replaced" });
     const code = deps.codes.next();
+    const sent = await deps.otp.send({
+      phone: input.phone,
+      channel,
+      code,
+      text: signInCodeMessage(code, policy.expiryMinutes, channel),
+    });
+    // A send the provider reports as failed changes nothing: the previous code stays valid and the request is not
+    // counted (the SMS resend that follows is a request of its own).
+    if (!sent.ok) {
+      return err({
+        kind: "undeliverable",
+        channel,
+        offer: channel === "whatsapp" ? SMS_FALLBACK_OFFER : null,
+      });
+    }
+
+    if (latest?.status === "active") await deps.challenges.save({ ...latest, status: "replaced" });
     await deps.challenges.save({
       id: deps.ids.next() as OtpChallengeId,
       phone: input.phone,
@@ -103,22 +119,7 @@ export const requestSignInCode =
       status: "active",
       lockedUntil: null,
     });
-    // Counted even if delivery fails: an SMS resend is a new request (auth-telephone.feature).
     await deps.requests.record({ phone: input.phone, connection: input.connection, channel, at: now });
-
-    const sent = await deps.otp.send({
-      phone: input.phone,
-      channel,
-      code,
-      text: signInCodeMessage(code, policy.expiryMinutes, channel),
-    });
-    if (!sent.ok) {
-      return err({
-        kind: "undeliverable",
-        channel,
-        offer: channel === "whatsapp" ? SMS_FALLBACK_OFFER : null,
-      });
-    }
     return ok({ channel, expiresAt: new Date(now.getTime() + policy.expiryMinutes * MINUTE_MS) });
   };
 

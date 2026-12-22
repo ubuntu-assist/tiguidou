@@ -116,14 +116,22 @@ describe("requestSignInCode", () => {
     expect(t.sent[0]?.channel).toBe("sms");
   });
 
-  it("offers SMS, without sending it, when WhatsApp cannot deliver; the attempt counts", async () => {
+  it("offers SMS, without sending it, when WhatsApp cannot deliver; a failed send is not counted", async () => {
     const t = setup({ failing: ["whatsapp"] });
     expect(await t.request()).toEqual({
       ok: false,
       error: { kind: "undeliverable", channel: "whatsapp", offer: SMS_FALLBACK_OFFER },
     });
     expect(t.sent).toEqual([]);
-    expect(t.requests).toHaveLength(1);
+    expect(t.requests).toHaveLength(0);
+  });
+
+  it("keeps the previous code valid when sending a new one fails", async () => {
+    const t = setup({ failing: ["whatsapp"] });
+    await t.request({ channel: "sms" });
+    const delivered = t.lastCode();
+    await t.request(); // WhatsApp fails
+    expect((await t.verify(delivered)).ok).toBe(true);
   });
 
   it("offers nothing more when SMS cannot deliver", async () => {

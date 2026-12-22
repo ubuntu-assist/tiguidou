@@ -165,12 +165,12 @@ Given("le prochain code de connexion généré est {string}", function (this: Ti
   this.codes.willReturn(code);
 });
 
-Then("un code lui est envoyé sur WhatsApp", function (this: TiguidouWorld) {
+Then(/^un code lui est envoyé (sur WhatsApp|par SMS)$/, function (this: TiguidouWorld, via: string) {
   assert.ok(this.codeRequest?.ok, `no code was sent: ${this.authMessage ?? ""}`);
   const sent = this.otp.sent.slice(this.sentBeforeCodeRequest);
   assert.deepEqual(
     sent.map((message) => [message.phone, message.channel]),
-    [[person(this).phone, "whatsapp"]],
+    [[person(this).phone, via === "par SMS" ? "sms" : "whatsapp"]],
   );
 });
 
@@ -268,10 +268,38 @@ Given("la livraison WhatsApp du code d'Aïcha a échoué", async function (this:
   assert.equal(this.codeRequest?.ok === false && this.codeRequest.error.kind, "undeliverable");
 });
 
-Given("la livraison WhatsApp du dernier code a échoué", function (this: TiguidouWorld) {
-  // Delivery failures are reported at sending time: from now on WhatsApp cannot deliver to her.
-  this.otp.willFailOn("whatsapp");
-});
+Given(
+  /^(\S+) a reçu (\d+) codes de connexion ((?:à \d{1,2} h \d{2}(?: et )?)+)$/,
+  async function (this: TiguidouWorld, name: string, count: string, times: string) {
+    this.currentPerson = name;
+    const list = times.split(" et ").map((time) => time.replace(/^à /, ""));
+    assert.equal(list.length, Number(count), "one time per code");
+    for (const time of list) {
+      at(this, time);
+      await requestCode(this, name);
+      assert.ok(this.codeRequest?.ok, `the code of ${time} was not sent`);
+    }
+  },
+);
+
+Given(
+  /^l'envoi WhatsApp d'un troisième code a échoué à (\d{1,2} h \d{2})$/,
+  async function (this: TiguidouWorld, time: string) {
+    this.otp.willFailOn("whatsapp");
+    at(this, time);
+    await requestCode(this, undefined, "whatsapp");
+    assert.equal(this.codeRequest?.ok === false && this.codeRequest.error.kind, "undeliverable");
+  },
+);
+
+Given(
+  /^elle a reçu le code par SMS à (\d{1,2} h \d{2})$/,
+  async function (this: TiguidouWorld, time: string) {
+    at(this, time);
+    await requestCode(this, undefined, "sms");
+    assert.ok(this.codeRequest?.ok, "the SMS was not sent");
+  },
+);
 
 Then(/^on lui propose « (.+) »$/, function (this: TiguidouWorld, offer: string) {
   assert.ok(this.codeRequest?.ok === false, "the code was delivered");
