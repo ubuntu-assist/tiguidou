@@ -2,6 +2,7 @@ export type * from "./attempt";
 export type * from "./audio";
 export type * from "./calibration";
 export type * from "./candidate";
+export type * from "./consent";
 export type * from "./country";
 export type * from "./criteria";
 export type * from "./evaluation";

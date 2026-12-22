@@ -7,6 +7,7 @@ export { FakePaymentProvider } from "./payments";
 export {
   InMemoryAttemptRepository,
   InMemoryCandidateRepository,
+  InMemoryConsentRepository,
   InMemoryEntitlementRepository,
   InMemoryEvaluationRepository,
   InMemoryPaymentRepository,

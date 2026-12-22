@@ -13,11 +13,13 @@ import type {
   NclcTableRow,
   Result,
   SpecChoiceError,
+  StartOralAttemptOutcome,
 } from "@tiguidou/domain";
 import type { ExamSpecCatalog, LoadResult } from "@tiguidou/exam-specs";
 
-import { FakeClock } from "./fakes/clock";
-import { InMemoryEvaluationRepository } from "./fakes/repositories";
+import { FakeClock, FakeIdGenerator } from "./fakes/clock";
+import { InMemoryConsentRepository, InMemoryEvaluationRepository } from "./fakes/repositories";
+import { FakeVoiceRooms } from "./fakes/voice";
 
 /**
  * Shared state of one scenario (docs/04 § Step definitions): the clock, and later the fakes, repositories,
@@ -50,4 +52,9 @@ export class TiguidouWorld extends World {
   report: Result<EvaluationReport, EvaluationReportError> | undefined;
   /** Outcome of the last content check. */
   contentCheck: Result<void, ContentCheckError> | undefined;
+  readonly ids = new FakeIdGenerator();
+  readonly consents = new InMemoryConsentRepository();
+  readonly voiceRooms = new FakeVoiceRooms(this.clock);
+  /** Outcome of the last attempt to start an oral task. */
+  oralStart: StartOralAttemptOutcome | undefined;
 }

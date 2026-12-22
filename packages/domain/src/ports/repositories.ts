@@ -1,5 +1,6 @@
 import type { Attempt } from "../model/attempt";
 import type { Candidate } from "../model/candidate";
+import type { Consent, ConsentKind } from "../model/consent";
 import type { Evaluation } from "../model/evaluation";
 import type { AttemptId, CandidateId, EvaluationId, PaymentId } from "../model/ids";
 import type { Entitlement, Payment } from "../model/payment";
@@ -34,4 +35,10 @@ export interface PaymentRepository {
   findByProviderRef(providerRef: string): Promise<Payment | null>;
   listByCandidate(candidateId: CandidateId): Promise<readonly Payment[]>;
   save(payment: Payment): Promise<void>;
+}
+
+export interface ConsentRepository {
+  /** The candidate's granted, not revoked consent of this kind, if any. */
+  findActive(candidateId: CandidateId, kind: ConsentKind): Promise<Consent | null>;
+  save(consent: Consent): Promise<void>;
 }

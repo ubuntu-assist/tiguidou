@@ -13,6 +13,7 @@ import {
 import {
   InMemoryAttemptRepository,
   InMemoryCandidateRepository,
+  InMemoryConsentRepository,
   InMemoryEntitlementRepository,
   InMemoryEvaluationRepository,
   InMemoryPaymentRepository,
@@ -77,5 +78,26 @@ describe("in-memory repositories", () => {
     });
     expect(await payments.findByProviderRef("unknown")).toBeNull();
     expect((await evaluations.findByAttempt(attemptId("attempt-1")))?.nclcRange).toEqual({ min: 8, max: 9 });
+  });
+
+  it("find the active consent of a kind; a revoked one is no longer active", async () => {
+    const consents = new InMemoryConsentRepository();
+    const grantedAt = new Date("2027-02-01T09:00:00Z");
+    const consent = {
+      candidateId: candidateId("candidate-1"),
+      kind: "voice_recording" as const,
+      textVersion: "voice_recording.v1",
+      grantedAt,
+      revokedAt: null,
+    };
+    await consents.save(consent);
+    expect((await consents.findActive(candidateId("candidate-1"), "voice_recording"))?.textVersion).toBe(
+      "voice_recording.v1",
+    );
+    expect(await consents.findActive(candidateId("candidate-1"), "marketing")).toBeNull();
+
+    await consents.save({ ...consent, revokedAt: new Date("2027-02-10T09:00:00Z") });
+    expect(await consents.findActive(candidateId("candidate-1"), "voice_recording")).toBeNull();
+    expect(consents.all()).toHaveLength(1);
   });
 });

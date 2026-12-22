@@ -5,6 +5,9 @@ import type {
   Candidate,
   CandidateId,
   CandidateRepository,
+  Consent,
+  ConsentKind,
+  ConsentRepository,
   Entitlement,
   EntitlementRepository,
   Evaluation,
@@ -150,5 +153,33 @@ export class InMemoryPaymentRepository implements PaymentRepository {
 
   all(): Payment[] {
     return this.#table.all();
+  }
+}
+
+export class InMemoryConsentRepository implements ConsentRepository {
+  readonly #consents: Consent[] = [];
+
+  findActive(candidateId: CandidateId, kind: ConsentKind): Promise<Consent | null> {
+    const consent = this.#consents.findLast(
+      (candidate) =>
+        candidate.candidateId === candidateId && candidate.kind === kind && candidate.revokedAt === null,
+    );
+    return Promise.resolve(consent === undefined ? null : structuredClone(consent));
+  }
+
+  save(consent: Consent): Promise<void> {
+    const index = this.#consents.findIndex(
+      (existing) =>
+        existing.candidateId === consent.candidateId &&
+        existing.kind === consent.kind &&
+        existing.grantedAt.getTime() === consent.grantedAt.getTime(),
+    );
+    if (index >= 0) this.#consents.splice(index, 1, structuredClone(consent));
+    else this.#consents.push(structuredClone(consent));
+    return Promise.resolve();
+  }
+
+  all(): Consent[] {
+    return this.#consents.map((consent) => structuredClone(consent));
   }
 }

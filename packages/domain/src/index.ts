@@ -17,3 +17,11 @@ export {
 export type { EvaluationReport, EvaluationReportError } from "./report/evaluation-report";
 export { checkCandidateText } from "./content/check";
 export type { ContentCheckError, ContentPolicy } from "./content/check";
+export { VOICE_RECORDING_CONSENT } from "./consents/voice-recording";
+export type { VoiceConsentPrompt } from "./consents/voice-recording";
+export { startOralAttempt } from "./use-cases/start-oral-attempt";
+export type {
+  StartOralAttemptDeps,
+  StartOralAttemptInput,
+  StartOralAttemptOutcome,
+} from "./use-cases/start-oral-attempt";
