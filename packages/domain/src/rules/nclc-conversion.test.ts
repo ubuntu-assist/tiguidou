@@ -39,6 +39,36 @@ describe("convertRawScore", () => {
     expect(convertRawScore(shuffled, 3)).toEqual({ ok: true, value: { kind: "below", lowest: 8 } });
   });
 
+  it.each([
+    [13.4, { kind: "level", nclc: 8 }],
+    [13.5, { kind: "level", nclc: 9 }],
+    [15.9, { kind: "level", nclc: 10 }],
+    [9.4, { kind: "below", lowest: 7 }],
+    [9.5, { kind: "level", nclc: 7 }],
+    [19.5, { kind: "level", nclc: 10 }],
+  ] as const)(
+    "rounds a decimal score to the nearest integer, half up, before the lookup (%d)",
+    (rawScore, value) => {
+      expect(convertRawScore(TEST_TABLE, rawScore)).toEqual({ ok: true, value });
+    },
+  );
+
+  it("is not fooled by floating-point noise around a half", () => {
+    // 0.1 * 135 = 13.500000000000002 and 13.5 - 1e-12 both mean 13,5 for a calibrated score.
+    expect(convertRawScore(TEST_TABLE, 13.5 - 1e-12)).toEqual({
+      ok: true,
+      value: { kind: "level", nclc: 9 },
+    });
+    expect(convertRawScore(TEST_TABLE, 0.1 * 135)).toEqual({ ok: true, value: { kind: "level", nclc: 9 } });
+  });
+
+  it.each([20.4, -0.3])("checks the scale on the score before rounding (%d)", (rawScore) => {
+    expect(convertRawScore(TEST_TABLE, rawScore)).toMatchObject({
+      ok: false,
+      error: { kind: "out_of_scale" },
+    });
+  });
+
   it.each([21, -1, Number.NaN, Number.POSITIVE_INFINITY])(
     "refuses a score outside the scale (%d)",
     (rawScore) => {

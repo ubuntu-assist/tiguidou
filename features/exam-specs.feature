@@ -63,7 +63,6 @@ Fonctionnalité: Spécifications d'examen versionnées
         | 13   | NCLC 8   |
         | 9    | sous NCLC 7 |
 
-    @wip
     Plan du scénario: Une note brute décimale est arrondie à l'entier le plus proche avant la conversion
       Étant donné la table NCLC de test suivante pour "TCF_CANADA" en "EO":
         | nclc | min | max |
