@@ -209,3 +209,12 @@ export function parseConfiance(label: string): Confidence {
   if (confidence === undefined) throw new Error(`Unknown confidence label: "${label}"`);
   return confidence;
 }
+
+/**
+ * Secrets of a correctly configured installation: scenarios about APP_ENV start the system with these, so staging
+ * and production do not refuse to start for a reason the scenario is not about (docs/10).
+ */
+export const VALID_SECRETS: Readonly<Record<string, string>> = {
+  OTP_PEPPER: "scenario-pepper-0123456789abcdefghij",
+  SESSION_SECRET: "scenario-session-0123456789abcdefghij",
+};

@@ -3,6 +3,7 @@ import { describeConfigError, loadConfig } from "@tiguidou/config";
 import assert from "node:assert/strict";
 
 import { appEnvSetting } from "../parameters";
+import { VALID_SECRETS } from "../parameters";
 import type { TiguidouWorld } from "../world";
 
 Given("l'environnement {string}", function (this: TiguidouWorld, name: string) {
@@ -10,7 +11,7 @@ Given("l'environnement {string}", function (this: TiguidouWorld, name: string) {
 });
 
 When("le système démarre", function (this: TiguidouWorld) {
-  this.startup = loadConfig({ APP_ENV: this.appEnvSetting });
+  this.startup = loadConfig({ ...VALID_SECRETS, APP_ENV: this.appEnvSetting });
 });
 
 Then("le démarrage échoue avec le motif {string}", function (this: TiguidouWorld, motif: string) {

@@ -17,6 +17,7 @@ import assert from "node:assert/strict";
 
 import { aSpecDocument } from "../builders";
 import { parseExam, parseNclc, parseNiveau, parseSkill } from "../parameters";
+import { VALID_SECRETS } from "../parameters";
 import type { TiguidouWorld } from "../world";
 
 Given(
@@ -145,7 +146,7 @@ Then("la passation est refusée avec le motif {string}", function (this: Tiguido
 
 /** Loads the scenario's spec documents as the system does at startup (APP_ENV "test" unless a step set it). */
 function loadSpecs(world: TiguidouWorld): LoadResult<ExamSpecCatalog> {
-  const config = loadConfig({ APP_ENV: world.appEnvSetting ?? "test" });
+  const config = loadConfig({ ...VALID_SECRETS, APP_ENV: world.appEnvSetting ?? "test" });
   if (!config.ok) throw new Error(`invalid scenario setup: ${describeConfigError(config.error)}`);
   return loadExamSpecs(world.specDocuments, {
     appEnv: config.value.appEnv,
