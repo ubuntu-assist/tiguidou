@@ -86,6 +86,7 @@ additionally get browser/device bindings. The TypeScript Cucumber profile exclud
 | `@mvp` `@v1.x` | release scope |
 | `@diagnostic` `@oral` `@ecrit` `@paiement` `@auth` `@partage` `@conformite` `@calibration` `@progression` | area |
 | `@specs` | area: exam specs loader, versioning and NCLC conversion |
+| `@config` | area: environment and startup configuration |
 | `@faible-connexion` | area: low or costly connectivity, data usage, offline use |
 | `@ui` | also run as a browser scenario |
 | `@py` | bound in Python (pytest-bdd), audio-ml service |

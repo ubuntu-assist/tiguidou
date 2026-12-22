@@ -73,20 +73,33 @@ TEF scores are reported per skill on the exam's own scale and converted to NCLC 
   (IRCC has revised it), so it is versioned data:
 
 ```yaml
-# packages/exam-specs/tcf-canada.nclc.yaml
+# packages/exam-specs/specs/tcf-canada.2026-01.yaml
 exam: TCF_CANADA
-version: 2026-01            # bump when IRCC changes the table
+version: "2026-01"          # a new file per IRCC change; never edit a published version
+effective_from: 2026-01-15  # TODO(verify) date from which IRCC applies this table
 source: "https://www.canada.ca/... language test equivalency charts"   # TODO(verify) exact URL
 verified_on: null           # ISO date set by a human after checking; loader refuses null in production
 skills:
-  CO: [ { nclc: 10, min: TODO, max: 699 }, { nclc: 9, min: TODO, max: TODO } ]   # fill from the official chart
-  CE: [ ... ]
-  EE: [ ... ]   # 0–20 scale
-  EO: [ ... ]
+  CO:
+    score_max: 699
+    nclc: [ { nclc: 10, min: TODO, max: 699 }, { nclc: 9, min: TODO, max: TODO } ]   # fill from the official chart
+  CE: { score_max: 699, nclc: [ ... ] }
+  EE: { score_max: 20, nclc: [ ... ] }
+  EO: { score_max: 20, nclc: [ ... ] }
 ```
 
 - The loader rejects a spec with `verified_on: null` in the `production` **and** `staging` environments
-  (`APP_ENV`); in `local`/`test` it loads with a warning (feature `exam-specs.feature`).
+  (`APP_ENV`), listing every unverified spec; in `local`/`test` it loads with a warning (feature
+  `exam-specs.feature`). An unknown or missing `APP_ENV` refuses to start (feature `configuration.feature`).
+- **Version in effect:** an attempt uses the latest spec of its exam whose `effective_from` ≤ the attempt's start
+  date (calendar dates compared in UTC). In `local`/`test` unverified specs count; in `staging`/`production` they
+  never load. No spec in effect → the attempt is refused. The attempt keeps its `spec_version`; its evaluation is
+  converted with that version's table, even if a newer version applies by the time grading ends.
+- **Table checks at load (every environment):** bounds are integers with min ≤ max inside `0..score_max`; an NCLC
+  level appears once per skill; the rows cover every integer score from the lowest `min` to `score_max` with no gap
+  and no overlap (the highest row reaches `score_max`; a score below the lowest `min` is « sous NCLC n »).
+- **Conversion:** the calibrated raw score is rounded to the nearest integer (half up: 13,5 → 14), then looked up;
+  official scores are integers, so the lookup is exact. A score outside `0..score_max` is a domain error.
 - Scenarios never use the real values: they give a test spec or test table inside the scenario.
 
 ## CEFR ↔ NCLC mapping (comprehension diagnostic only)

@@ -12,6 +12,8 @@ auth-telephone.feature: Normalisation d'un numéro ivoirien
 auth-telephone.feature: Trop de codes demandés depuis une même connexion internet
 auth-telephone.feature: Trop de codes demandés pour un même numéro
 auth-telephone.feature: Trop de tentatives
+configuration.feature: Démarrage dans un environnement connu
+configuration.feature: Refus de démarrer avec un environnement absent ou inconnu
 conformite.feature: Demande de consentement avant le premier enregistrement
 conformite.feature: Estimation avec une correspondance de calibration provisoire
 conformite.feature: Largeur maximale d'une fourchette affichée en chiffres
@@ -51,9 +53,13 @@ diagnostic.feature: Expression orale trop courte
 diagnostic.feature: La compétence limitante est mise en avant
 diagnostic.feature: Reprise d'un diagnostic interrompu
 diagnostic.feature: Un seul diagnostic complet gratuit par période de 30 jours
+exam-specs.feature: Aucune spécification n'est encore en vigueur
 exam-specs.feature: Chaque évaluation garde la version de spécification utilisée
+exam-specs.feature: Choix de la version de spécification selon la date de début de la passation
 exam-specs.feature: Conversion d'une note brute en NCLC
+exam-specs.feature: Refus d'une table NCLC avec un trou ou un chevauchement, même en développement
 exam-specs.feature: Refus d'une table NCLC sans date de vérification en production et en préproduction
+exam-specs.feature: Une note brute décimale est arrondie à l'entier le plus proche avant la conversion
 exam-specs.feature: Une spécification non vérifiée reste utilisable en développement avec un avertissement
 examinateur-oral-tcf.feature: Audio de mauvaise qualité
 examinateur-oral-tcf.feature: Bascule en mode tour par tour
