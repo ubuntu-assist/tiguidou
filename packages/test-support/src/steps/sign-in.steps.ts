@@ -323,7 +323,7 @@ When(
 
 // ── Entering a code ──────────────────────────────────────────────────────────
 
-When("elle saisit le code reçu", async function (this: TiguidouWorld) {
+When(/^(?:elle|il) saisit le code reçu$/, async function (this: TiguidouWorld) {
   await enterCode(this, receivedCode(this));
 });
 
