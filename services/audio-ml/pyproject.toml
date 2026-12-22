@@ -14,6 +14,7 @@ dev = [
     "httpx2==2.18.1",
     "pyright==1.1.414",
     "pytest==9.2.0",
+    "pytest-bdd==9.0.1",
     "ruff==0.17.8",
 ]
 
@@ -23,7 +24,7 @@ build-backend = "uv_build"
 
 [tool.ruff]
 target-version = "py312"
-line-length = 100
+line-length = 110
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "N", "RUF"]
@@ -37,3 +38,4 @@ venv = ".venv"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]

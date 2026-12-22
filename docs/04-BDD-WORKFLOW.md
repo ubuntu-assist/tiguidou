@@ -31,10 +31,12 @@ One scenario is bound in **one** language (`@py` → Python, otherwise TypeScrip
 additionally get browser/device bindings. The TypeScript Cucumber profile excludes `@py`; pytest-bdd only collects `@py`.
 
 ### pytest-bdd setup
-- Version ≥ 8, which uses the official Gherkin parser, so `# language: fr` works — verify in Phase 0 with a dry run.
-  Fallback if a French keyword is not supported: run `@py` scenarios with `behave` (supports `# language: fr`).
-- Steps in `services/audio-ml/tests/steps/`; scenarios loaded with `scenarios("../../../features/<file>.feature")`
-  filtered on `@py`.
+- pytest-bdd 9.0.1 (official Gherkin parser): `# language: fr` verified on all feature files in Prompt 0.3, so
+  `behave` is not needed.
+- `services/audio-ml/tests/bdd/test_features.py` loads every feature file; its `conftest.py` keeps only `@py`
+  scenarios (minus `@wip @ui @contract @slow @mobile`), adds the dry run (`--bdd-dry-run`, built on pytest-bdd's
+  step lookup because pytest-bdd has no dry run or ambiguity check of its own) and applies the baseline. Step
+  definitions go in `tests/bdd/steps/<area>.py`. `pnpm test:unit` leaves `tests/bdd` out.
 - Fixtures: short clips **recorded by the team with consent**, with a manifest of expected measurements (e.g. speech
   rate measured by hand). The manifest is in git (`tests/fixtures/audio/manifest.csv`); the clips are **not**: the
   repository is public and voice is personal data. They are fetched from private storage into

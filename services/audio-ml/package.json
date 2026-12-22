@@ -6,7 +6,9 @@
   "scripts": {
     "lint": "uv run ruff check . && uv run ruff format --check .",
     "typecheck": "uv run pyright",
-    "test:unit": "uv run pytest",
+    "test:unit": "uv run pytest --ignore=tests/bdd",
+    "test:bdd": "uv run pytest tests/bdd -q -rs",
+    "test:bdd:check": "uv run pytest tests/bdd -q --bdd-dry-run",
     "dev": "uv run uvicorn audio_ml.main:app --reload --port 8000"
   }
 }

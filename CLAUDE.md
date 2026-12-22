@@ -84,7 +84,8 @@ pnpm test:unit             # Vitest
 pnpm test:bdd              # Cucumber (TS steps) against fakes, judged against the undefined-scenario baseline
 pnpm test:bdd:check        # Cucumber dry run: undefined and ambiguous steps (+ -- --update-baseline to rewrite it)
 pnpm test:bdd:wip          # the @wip scenario you are implementing (plain strict Cucumber run)
-pnpm test:bdd:py           # pytest-bdd (@py scenarios)
+pnpm test:bdd:py           # pytest-bdd (@py scenarios), judged against its undefined-scenario baseline
+pnpm test:bdd:py:check     # pytest-bdd dry run: undefined and ambiguous steps (+ --bdd-update-baseline)
 pnpm test:e2e              # playwright-bdd (@ui)
 pnpm test:all              # everything above
 pnpm test:contract         # real provider sandboxes (needs secrets; never in default CI)
@@ -95,7 +96,7 @@ pnpm db:migrate
 ```
 If a command does not exist yet, create it as part of the current task and list it here. Commands not implemented
 yet are stubs (`scripts/stub.mjs`): they print `[stub] … nothing was run` and exit 0, or exit 1 when `FAIL_ON_STUB=1` (the CI bdd step
-turns this on in Prompt 0.3). Today: `test:bdd:py`, `test:e2e`, `test:contract`, `eval`, `contracts:gen`, `db:migrate`. `pnpm format` runs Prettier.
+turns this on in Prompt 0.3). Today: `test:e2e`, `test:contract`, `eval`, `contracts:gen`, `db:migrate`. `pnpm format` runs Prettier.
 Versions are pinned exactly (package.json, pyproject.toml, docker-compose.yml; CI actions by full commit SHA
 with the version as a comment); TypeScript stays on 6.0.x
 until typescript-eslint supports 7.
