@@ -1,14 +1,23 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_OTP_POLICY, DEVELOPMENT_SECRET, describeConfigError, loadConfig } from "./config";
+import {
+  DEFAULT_OTP_POLICY,
+  DEVELOPMENT_SECRET,
+  describeConfigError,
+  loadConfig,
+  loadDatabaseConfig,
+} from "./config";
 
 const devSecrets = { otpPepper: DEVELOPMENT_SECRET, sessionSecret: DEVELOPMENT_SECRET };
 const STRONG = "x".repeat(32);
+const DB = "postgres://app:pw@db.example.org:5432/tiguidou";
 
 describe("loadConfig", () => {
   it.each(["local", "test", "staging", "production"] as const)("accepts APP_ENV=%s", (appEnv) => {
     const secrets =
-      appEnv === "local" || appEnv === "test" ? {} : { OTP_PEPPER: STRONG, SESSION_SECRET: STRONG };
+      appEnv === "local" || appEnv === "test"
+        ? {}
+        : { OTP_PEPPER: STRONG, SESSION_SECRET: STRONG, DATABASE_URL: DB };
     const result = loadConfig({ APP_ENV: appEnv, ...secrets });
     expect(result.ok && result.value.appEnv).toBe(appEnv);
     expect(result.ok && result.value.otp).toEqual(DEFAULT_OTP_POLICY);
@@ -55,7 +64,13 @@ describe("OTP thresholds (docs/03 § Configuration)", () => {
   it("treats an empty value as unset", () => {
     expect(loadConfig({ APP_ENV: "test", OTP_EXPIRY_MIN: "" })).toEqual({
       ok: true,
-      value: { appEnv: "test", otp: DEFAULT_OTP_POLICY, secrets: devSecrets, e2eTestToken: null },
+      value: {
+        appEnv: "test",
+        otp: DEFAULT_OTP_POLICY,
+        secrets: devSecrets,
+        e2eTestToken: null,
+        database: { url: null, poolMax: 10, tls: false },
+      },
     });
   });
 
@@ -94,7 +109,12 @@ describe("secrets (docs/10)", () => {
 
   it("counts bytes, not characters", () => {
     // 16 « é » are 16 characters but 32 bytes in UTF-8.
-    const result = loadConfig({ APP_ENV: "production", OTP_PEPPER: "é".repeat(16), SESSION_SECRET: STRONG });
+    const result = loadConfig({
+      APP_ENV: "production",
+      OTP_PEPPER: "é".repeat(16),
+      SESSION_SECRET: STRONG,
+      DATABASE_URL: DB,
+    });
     expect(result.ok && result.value.secrets.otpPepper).toBe("é".repeat(16));
   });
 
@@ -111,6 +131,67 @@ describe("secrets (docs/10)", () => {
   });
 });
 
+describe("database (docs/03)", () => {
+  const deployed = { OTP_PEPPER: STRONG, SESSION_SECRET: STRONG };
+
+  it.each(["staging", "production"] as const)("%s refuses to start without DATABASE_URL", (appEnv) => {
+    expect(loadConfig({ APP_ENV: appEnv, ...deployed })).toEqual({
+      ok: false,
+      error: { kind: "secret_missing", key: "DATABASE_URL" },
+    });
+  });
+
+  it.each(["staging", "production"] as const)("%s requires TLS on the connection", (appEnv) => {
+    const result = loadDatabaseConfig({ APP_ENV: appEnv, DATABASE_URL: DB });
+    expect(result).toEqual({ ok: true, value: { url: DB, poolMax: 10, tls: true } });
+  });
+
+  it.each(["disable", "allow", "prefer", "no-verify"])("refuses sslmode=%s in production", (mode) => {
+    expect(loadDatabaseConfig({ APP_ENV: "production", DATABASE_URL: `${DB}?sslmode=${mode}` })).toEqual({
+      ok: false,
+      error: { kind: "database_tls_required", setting: `sslmode=${mode}` },
+    });
+  });
+
+  it("refuses ssl=false in staging but accepts sslmode=verify-full", () => {
+    expect(loadDatabaseConfig({ APP_ENV: "staging", DATABASE_URL: `${DB}?ssl=false` })).toEqual({
+      ok: false,
+      error: { kind: "database_tls_required", setting: "ssl=false" },
+    });
+    const verified = loadDatabaseConfig({ APP_ENV: "staging", DATABASE_URL: `${DB}?sslmode=verify-full` });
+    expect(verified.ok && verified.value.tls).toBe(true);
+  });
+
+  it("refuses a URL that is not a Postgres one, without repeating it", () => {
+    for (const url of ["not a url", "mysql://app:pw@db/x"]) {
+      expect(loadDatabaseConfig({ APP_ENV: "production", DATABASE_URL: url })).toEqual({
+        ok: false,
+        error: { kind: "database_url_invalid" },
+      });
+    }
+  });
+
+  it("local and test need no database and connect without TLS when one is given", () => {
+    expect(loadDatabaseConfig({ APP_ENV: "local" })).toEqual({
+      ok: true,
+      value: { url: null, poolMax: 10, tls: false },
+    });
+    const local = loadDatabaseConfig({ APP_ENV: "test", DATABASE_URL: `${DB}?sslmode=disable` });
+    expect(local.ok && local.value.tls).toBe(false);
+  });
+
+  it("reads the pool size from DB_POOL_MAX, a positive integer", () => {
+    const sized = loadDatabaseConfig({ APP_ENV: "local", DB_POOL_MAX: "25" });
+    expect(sized.ok && sized.value.poolMax).toBe(25);
+    for (const value of ["0", "-3", "ten"]) {
+      expect(loadDatabaseConfig({ APP_ENV: "local", DB_POOL_MAX: value })).toEqual({
+        ok: false,
+        error: { kind: "invalid_setting", key: "DB_POOL_MAX", value },
+      });
+    }
+  });
+});
+
 describe("describeConfigError", () => {
   it("explains the failure in French", () => {
     expect(describeConfigError({ kind: "app_env_missing" })).toBe("environnement non défini");
@@ -122,6 +203,12 @@ describe("describeConfigError", () => {
     );
     expect(describeConfigError({ kind: "invalid_setting", key: "OTP_EXPIRY_MIN", value: "0" })).toBe(
       "réglage invalide : OTP_EXPIRY_MIN=0",
+    );
+    expect(describeConfigError({ kind: "database_tls_required", setting: "sslmode=disable" })).toBe(
+      "connexion chiffrée (TLS) obligatoire : DATABASE_URL (sslmode=disable)",
+    );
+    expect(describeConfigError({ kind: "database_url_invalid" })).toBe(
+      "adresse de base de données invalide : DATABASE_URL",
     );
     expect(describeConfigError({ kind: "app_env_unknown", value: "recette" })).toBe(
       "environnement inconnu : recette",

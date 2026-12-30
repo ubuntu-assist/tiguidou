@@ -217,4 +217,5 @@ export function parseConfiance(label: string): Confidence {
 export const VALID_SECRETS: Readonly<Record<string, string>> = {
   OTP_PEPPER: "scenario-pepper-0123456789abcdefghij",
   SESSION_SECRET: "scenario-session-0123456789abcdefghij",
+  DATABASE_URL: "postgres://scenario:scenario@db.invalid:5432/tiguidou",
 };
