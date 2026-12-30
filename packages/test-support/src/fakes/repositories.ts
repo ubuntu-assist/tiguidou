@@ -17,6 +17,9 @@ import type {
   PaymentId,
   PaymentRepository,
   PhoneE164,
+  Session,
+  SessionId,
+  SessionRepository,
 } from "@tiguidou/domain";
 
 /**
@@ -49,6 +52,10 @@ class InMemoryTable<Id extends string, Row extends { readonly id: Id }> {
   all(): Row[] {
     return this.filter(() => true);
   }
+
+  delete(id: Id): void {
+    this.#rows.delete(id);
+  }
 }
 
 export class InMemoryCandidateRepository implements CandidateRepository {
@@ -63,6 +70,11 @@ export class InMemoryCandidateRepository implements CandidateRepository {
   }
 
   save(candidate: Candidate): Promise<void> {
+    // Same rule as the unique index on candidates.phone_e164.
+    const owner = this.#table.find((row) => row.phone === candidate.phone);
+    if (owner !== null && owner.id !== candidate.id) {
+      return Promise.reject(new Error(`phone already belongs to another candidate: ${candidate.phone}`));
+    }
     this.#table.save(candidate);
     return Promise.resolve();
   }
@@ -160,10 +172,10 @@ export class InMemoryConsentRepository implements ConsentRepository {
   readonly #consents: Consent[] = [];
 
   findActive(candidateId: CandidateId, kind: ConsentKind): Promise<Consent | null> {
-    const consent = this.#consents.findLast(
-      (candidate) =>
-        candidate.candidateId === candidateId && candidate.kind === kind && candidate.revokedAt === null,
-    );
+    const consent = this.#consents
+      .filter((c) => c.candidateId === candidateId && c.kind === kind && c.revokedAt === null)
+      .sort((a, b) => a.grantedAt.getTime() - b.grantedAt.getTime())
+      .at(-1);
     return Promise.resolve(consent === undefined ? null : structuredClone(consent));
   }
 
@@ -181,5 +193,38 @@ export class InMemoryConsentRepository implements ConsentRepository {
 
   all(): Consent[] {
     return this.#consents.map((consent) => structuredClone(consent));
+  }
+}
+
+export class InMemorySessionRepository implements SessionRepository {
+  readonly #table = new InMemoryTable<SessionId, Session>();
+
+  findByTokenHash(tokenHash: string): Promise<Session | null> {
+    return Promise.resolve(this.#table.find((session) => session.tokenHash === tokenHash));
+  }
+
+  save(session: Session): Promise<void> {
+    // Same rule as the unique index on sessions.token_hash.
+    const owner = this.#table.find((row) => row.tokenHash === session.tokenHash);
+    if (owner !== null && owner.id !== session.id) {
+      return Promise.reject(new Error("token hash already used by another session"));
+    }
+    this.#table.save(session);
+    return Promise.resolve();
+  }
+
+  delete(id: SessionId): Promise<void> {
+    this.#table.delete(id);
+    return Promise.resolve();
+  }
+
+  deleteExpired(instant: Date): Promise<number> {
+    const expired = this.#table.filter((session) => session.expiresAt.getTime() <= instant.getTime());
+    for (const session of expired) this.#table.delete(session.id);
+    return Promise.resolve(expired.length);
+  }
+
+  all(): Session[] {
+    return this.#table.all();
   }
 }

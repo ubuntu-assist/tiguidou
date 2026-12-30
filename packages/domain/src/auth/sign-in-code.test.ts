@@ -54,12 +54,14 @@ function setup(options: { failing?: OtpChannel[]; candidates?: Candidate[] } = {
         challenges.set(c.id, c);
         return Promise.resolve();
       },
+      deleteSettled: () => Promise.resolve(0),
     },
     requests: {
       record: (r: OtpRequest) => {
         requests.push(r);
         return Promise.resolve();
       },
+      deleteUpTo: () => Promise.resolve(0),
       listSince: (filter: { phone: PhoneE164 } | { connection: string }, since: Date) =>
         Promise.resolve(
           requests.filter(

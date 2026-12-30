@@ -21,6 +21,9 @@ import { err, ok, type Result } from "../result";
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 
+/** Code requests are counted over a rolling hour; older ones no longer matter (and are purged, docs/10). */
+export const OTP_REQUEST_WINDOW_MS = HOUR_MS;
+
 /** The button offered when WhatsApp could not deliver the code; SMS is never sent automatically (docs/10). */
 export const SMS_FALLBACK_OFFER = "Recevoir le code par SMS";
 
@@ -81,11 +84,11 @@ export const requestSignInCode =
       return err({ kind: "locked", retryInMinutes: minutesUntil(latest.lockedUntil, now) });
     }
 
-    const hourAgo = new Date(now.getTime() - HOUR_MS);
+    const hourAgo = new Date(now.getTime() - OTP_REQUEST_WINDOW_MS);
     const byPhone = await deps.requests.listSince({ phone: input.phone }, hourAgo);
     const oldest = byPhone[0];
     if (byPhone.length >= policy.maxPerPhonePerHour && oldest) {
-      return err({ kind: "phone_limit", retryAt: new Date(oldest.at.getTime() + HOUR_MS) });
+      return err({ kind: "phone_limit", retryAt: new Date(oldest.at.getTime() + OTP_REQUEST_WINDOW_MS) });
     }
     const byConnection = await deps.requests.listSince({ connection: input.connection }, hourAgo);
     if (byConnection.length >= policy.maxPerConnectionPerHour) return err({ kind: "connection_limit" });

@@ -9,3 +9,4 @@ export type EvaluationId = Brand<string, "EvaluationId">;
 export type PaymentId = Brand<string, "PaymentId">;
 export type EntitlementId = Brand<string, "EntitlementId">;
 export type OtpChallengeId = Brand<string, "OtpChallengeId">;
+export type SessionId = Brand<string, "SessionId">;

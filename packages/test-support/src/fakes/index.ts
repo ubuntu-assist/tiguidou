@@ -17,5 +17,6 @@ export {
   InMemoryEntitlementRepository,
   InMemoryEvaluationRepository,
   InMemoryPaymentRepository,
+  InMemorySessionRepository,
 } from "./repositories";
 export { FakeSpeechToText, FakeTextToSpeech, FakeVoiceRooms } from "./voice";

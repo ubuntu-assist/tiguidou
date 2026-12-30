@@ -2,11 +2,12 @@ import type { Attempt } from "../model/attempt";
 import type { Candidate } from "../model/candidate";
 import type { Consent, ConsentKind } from "../model/consent";
 import type { Evaluation } from "../model/evaluation";
-import type { AttemptId, CandidateId, EvaluationId, PaymentId } from "../model/ids";
+import type { AttemptId, CandidateId, EvaluationId, PaymentId, SessionId } from "../model/ids";
 import type { Entitlement, Payment } from "../model/payment";
 import type { PhoneE164 } from "../model/phone";
+import type { Session } from "../model/session";
 
-/** `save` inserts or replaces by id. */
+/** `save` inserts or replaces by id. A phone belongs to one candidate: saving another id with it is refused. */
 export interface CandidateRepository {
   findById(id: CandidateId): Promise<Candidate | null>;
   findByPhone(phone: PhoneE164): Promise<Candidate | null>;
@@ -37,8 +38,18 @@ export interface PaymentRepository {
   save(payment: Payment): Promise<void>;
 }
 
+/** A consent is identified by candidate, kind and grant instant; `save` inserts or replaces it. */
 export interface ConsentRepository {
-  /** The candidate's granted, not revoked consent of this kind, if any. */
+  /** The candidate's most recently granted, not revoked consent of this kind, if any. */
   findActive(candidateId: CandidateId, kind: ConsentKind): Promise<Consent | null>;
   save(consent: Consent): Promise<void>;
+}
+
+/** `save` inserts or replaces by id; the token hash is unique. */
+export interface SessionRepository {
+  findByTokenHash(tokenHash: string): Promise<Session | null>;
+  save(session: Session): Promise<void>;
+  delete(id: SessionId): Promise<void>;
+  /** Deletes the sessions expired at or before `instant`. Returns how many were deleted. */
+  deleteExpired(instant: Date): Promise<number>;
 }

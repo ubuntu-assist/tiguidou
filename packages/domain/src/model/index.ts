@@ -12,4 +12,5 @@ export type * from "./money";
 export type * from "./nclc";
 export type * from "./payment";
 export type * from "./phone";
+export type * from "./session";
 export type * from "./otp";

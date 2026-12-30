@@ -44,9 +44,8 @@ export class InMemoryOtpChallengeRepository implements OtpChallengeRepository {
   readonly #rows = new Map<OtpChallengeId, OtpChallenge>();
 
   findLatest(phone: PhoneE164): Promise<OtpChallenge | null> {
-    const latest = [...this.#rows.values()]
+    const latest = this.#byAge()
       .filter((row) => row.phone === phone)
-      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
       .at(-1);
     return Promise.resolve(latest === undefined ? null : structuredClone(latest));
   }
@@ -57,8 +56,26 @@ export class InMemoryOtpChallengeRepository implements OtpChallengeRepository {
   }
 
   findByCodeHash(phone: PhoneE164, codeHash: string): Promise<OtpChallenge | null> {
-    const row = [...this.#rows.values()].find((r) => r.phone === phone && r.codeHash === codeHash);
+    const row = this.#byAge()
+      .filter((r) => r.phone === phone && r.codeHash === codeHash)
+      .at(-1);
     return Promise.resolve(row === undefined ? null : structuredClone(row));
+  }
+
+  deleteSettled(instant: Date): Promise<number> {
+    let deleted = 0;
+    for (const [id, row] of this.#rows) {
+      const settledAt = Math.max(row.expiresAt.getTime(), row.lockedUntil?.getTime() ?? 0);
+      if (settledAt <= instant.getTime()) {
+        this.#rows.delete(id);
+        deleted += 1;
+      }
+    }
+    return Promise.resolve(deleted);
+  }
+
+  #byAge(): OtpChallenge[] {
+    return [...this.#rows.values()].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
   }
 
   save(challenge: OtpChallenge): Promise<void> {
@@ -68,7 +85,13 @@ export class InMemoryOtpChallengeRepository implements OtpChallengeRepository {
 }
 
 export class InMemoryOtpRequestLog implements OtpRequestLog {
-  readonly #rows: OtpRequest[] = [];
+  #rows: OtpRequest[] = [];
+
+  deleteUpTo(instant: Date): Promise<number> {
+    const before = this.#rows.length;
+    this.#rows = this.#rows.filter((row) => row.at > instant);
+    return Promise.resolve(before - this.#rows.length);
+  }
 
   record(request: OtpRequest): Promise<void> {
     this.#rows.push(structuredClone(request));

@@ -32,3 +32,4 @@ export * from "./auth/phone-number";
 export * from "./auth/sign-in-code";
 export * from "./format/time";
 export * from "./messaging/gsm7";
+export * from "./privacy/purge-expired-records";

@@ -22,8 +22,16 @@ export interface OtpChallengeRepository {
   /** Inserts or replaces by id. */
   save(challenge: OtpChallenge): Promise<void>;
   findById(id: OtpChallengeId): Promise<OtpChallenge | null>;
-  /** A challenge of this phone whose code has this keyed hash (to tell a used or replaced code from a guess). */
+  /**
+   * The most recent challenge of this phone whose code has this keyed hash (to tell a used or replaced code from a
+   * guess).
+   */
   findByCodeHash(phone: PhoneE164, codeHash: string): Promise<OtpChallenge | null>;
+  /**
+   * Deletes the challenges that no longer matter at `instant`: expired at or before it and not locking their phone
+   * after it. Returns how many were deleted.
+   */
+  deleteSettled(instant: Date): Promise<number>;
 }
 
 export interface OtpRequestLog {
@@ -33,4 +41,6 @@ export interface OtpRequestLog {
     filter: { readonly phone: PhoneE164 } | { readonly connection: string },
     since: Date,
   ): Promise<readonly OtpRequest[]>;
+  /** Deletes the requests made at or before `instant`. Returns how many were deleted. */
+  deleteUpTo(instant: Date): Promise<number>;
 }
