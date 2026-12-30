@@ -16,8 +16,26 @@ jobs:
   ci:
     name: lint → typecheck → unit → bdd (TypeScript + Python)
     runs-on: ubuntu-24.04
+    services:
+      # Same image as docker-compose.yml: the repository contract tests run the Drizzle repositories on it.
+      postgres:
+        image: pgvector/pgvector:1.0.0-pg18
+        env:
+          POSTGRES_USER: tiguidou
+          POSTGRES_PASSWORD: tiguidou
+          POSTGRES_DB: tiguidou
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tiguidou -d tiguidou"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://tiguidou:tiguidou@localhost:5432/tiguidou
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The forward-only migration check compares with the base commit.
+          fetch-depth: 0
 
       # pnpm version comes from "packageManager" in package.json
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -52,6 +70,21 @@ jobs:
             echo "::error::packages/contracts is stale: run 'pnpm contracts:gen' and commit the result."
             exit 1
           fi
+
+      - name: Migrations match the schema and are forward-only
+        run: |
+          pnpm db:generate
+          if [ -n "$(git status --porcelain -- packages/db/migrations)" ]; then
+            git status --short -- packages/db/migrations
+            echo "::error::packages/db/src/schema.ts and the migrations disagree: run 'pnpm db:generate' and commit the new migration."
+            exit 1
+          fi
+          node scripts/check-migrations-forward-only.mjs "${{ github.event.pull_request.base.sha || github.event.before }}"
+
+      - name: Apply migrations (pnpm db:migrate)
+        env:
+          APP_ENV: test
+        run: pnpm db:migrate
 
       - name: Lint (ESLint, Prettier, ruff)
         run: pnpm lint
