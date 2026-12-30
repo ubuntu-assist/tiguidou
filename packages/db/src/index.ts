@@ -1,6 +1,6 @@
+// Migrations live at @tiguidou/db/migrations, apart: servers never apply them (pnpm db:migrate does).
 export { databaseOn, openDatabase } from "./client";
 export type { Database, DatabaseConnection } from "./client";
-export { applyMigrations, MIGRATIONS_FOLDER } from "./migrations";
 export {
   DrizzleCandidateRepository,
   DrizzleConsentRepository,

@@ -7,6 +7,7 @@ import {
   describeVerifyCodeError,
   normalisePhoneNumber,
   type OtpChannel,
+  purgeExpiredRecords,
   requestSignInCode,
   verifySignInCode,
 } from "@tiguidou/domain";
@@ -35,6 +36,8 @@ async function request(country: Country, raw: string, channel: OtpChannel): Prom
   if (!normalised.ok) return { ...base, message: describePhoneNumberError(normalised.error) };
 
   const s = services();
+  // Storage minimisation (docs/10): on each code request until an Inngest schedule takes over.
+  await purgeExpiredRecords({ ...s, sessions: s.sessionRecords })();
   const result = await requestSignInCode({ ...s, policy: s.config.otp })({
     phone: normalised.value.phone,
     country: normalised.value.country,
@@ -69,7 +72,11 @@ async function verify(country: Country, phone: string, code: string): Promise<Si
   if (!result.ok) return { ...base, message: describeVerifyCodeError(result.error) };
 
   const jar = await cookies();
-  const cookie = s.sessions.open(result.value.candidateId, s.clock.now(), jar.get(SESSION_COOKIE)?.value);
+  const cookie = await s.sessions.open(
+    result.value.candidateId,
+    s.clock.now(),
+    jar.get(SESSION_COOKIE)?.value,
+  );
   jar.set(SESSION_COOKIE, cookie, SESSION_COOKIE_OPTIONS);
   redirect("/espace");
 }

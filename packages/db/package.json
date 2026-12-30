@@ -5,7 +5,8 @@
   "description": "Drizzle schema (incl. pgvector), migrations, repositories",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./migrations": "./src/migrations.ts"
   },
   "scripts": {
     "lint": "eslint .",

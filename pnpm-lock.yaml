@@ -230,6 +230,9 @@ importers:
       '@tiguidou/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@tiguidou/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@tiguidou/domain':
         specifier: workspace:*
         version: link:../../packages/domain

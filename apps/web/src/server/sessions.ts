@@ -1,10 +1,11 @@
 /*
- * Sessions (docs/10): a random token in an httpOnly, Secure, SameSite=Lax cookie, signed with SESSION_SECRET,
- * pointing to a server-side session; 30-day sliding expiry; a new token at every sign-in.
+ * Sessions (docs/10): a random 32-byte token in an httpOnly, Secure, SameSite=Lax cookie, signed with
+ * SESSION_SECRET; storage keeps only the token's SHA-256 hash, so a leaked table cannot be replayed as cookies.
+ * 30-day sliding expiry; a new token at every sign-in.
  */
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 
-import type { CandidateId } from "@tiguidou/domain";
+import type { CandidateId, IdGenerator, SessionId, SessionRepository } from "@tiguidou/domain";
 
 import { constantTimeEqual, randomToken } from "./crypto";
 
@@ -21,45 +22,56 @@ export const SESSION_COOKIE_OPTIONS = {
   maxAge: SESSION_DAYS * 86_400,
 } as const;
 
-interface StoredSession {
-  readonly candidateId: CandidateId;
-  expiresAt: number;
+/** What storage keeps of a token: its SHA-256 (the token is 256 random bits, so no key is needed). */
+export function hashSessionToken(token: string): string {
+  return createHash("sha256").update(token).digest("base64url");
 }
 
-/** In memory until the database lands (docs/03 § sessions); one instance per server process. */
 export class SessionStore {
-  readonly #sessions = new Map<string, StoredSession>();
+  readonly #sessions: SessionRepository;
+  readonly #ids: IdGenerator;
   readonly #secret: string;
 
-  constructor(secret: string) {
+  constructor(sessions: SessionRepository, ids: IdGenerator, secret: string) {
+    this.#sessions = sessions;
+    this.#ids = ids;
     this.#secret = secret;
   }
 
   /** Opens a session and returns the cookie value; `previous` (the cookie sent with the sign-in) is closed. */
-  open(candidateId: CandidateId, now: Date, previous?: string): string {
-    if (previous !== undefined) this.close(previous);
+  async open(candidateId: CandidateId, now: Date, previous?: string): Promise<string> {
+    if (previous !== undefined) await this.close(previous);
     const token = randomToken();
-    this.#sessions.set(token, { candidateId, expiresAt: now.getTime() + SESSION_MS });
+    await this.#sessions.save({
+      id: this.#ids.next() as SessionId,
+      tokenHash: hashSessionToken(token),
+      candidateId,
+      createdAt: now,
+      expiresAt: new Date(now.getTime() + SESSION_MS),
+    });
     return `${token}.${this.#sign(token)}`;
   }
 
   /** The candidate of a valid cookie, extending the session by 30 days from now (sliding expiry). */
-  read(cookie: string | undefined, now: Date): CandidateId | null {
+  async read(cookie: string | undefined, now: Date): Promise<CandidateId | null> {
     const token = this.#verify(cookie);
     if (token === null) return null;
-    const session = this.#sessions.get(token);
-    if (session === undefined) return null;
-    if (now.getTime() >= session.expiresAt) {
-      this.#sessions.delete(token);
+    const session = await this.#sessions.findByTokenHash(hashSessionToken(token));
+    if (session === null) return null;
+    if (now.getTime() >= session.expiresAt.getTime()) {
+      await this.#sessions.delete(session.id);
       return null;
     }
-    session.expiresAt = now.getTime() + SESSION_MS;
+    // TODO: extend at most once a day if this write per page view shows up in the database load.
+    await this.#sessions.save({ ...session, expiresAt: new Date(now.getTime() + SESSION_MS) });
     return session.candidateId;
   }
 
-  close(cookie: string): void {
+  async close(cookie: string): Promise<void> {
     const token = this.#verify(cookie);
-    if (token !== null) this.#sessions.delete(token);
+    if (token === null) return;
+    const session = await this.#sessions.findByTokenHash(hashSessionToken(token));
+    if (session !== null) await this.#sessions.delete(session.id);
   }
 
   #sign(token: string): string {

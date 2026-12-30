@@ -147,15 +147,17 @@ records a turn locally (Opus) and uploads it; the same use cases process it turn
 
 ### Web composition root and sign-in (apps/web/src/server)
 - `services.ts` builds the use cases' adapters once per server process. `local` and `test` installations run on
-  in-memory repositories and the fake OTP sender (the acceptance and e2e setup); staging and production refuse to
-  build them until the Postgres repositories and the SMS/WhatsApp provider exist.
+  in-memory repositories and the fake OTP sender (the acceptance and e2e setup). Staging and production run on the
+  Drizzle repositories (one TLS pool per process); until an SMS/WhatsApp provider is chosen (ADR pending), their
+  sender refuses every send, so sign-in answers « Le code n'a pas pu être envoyé ».
 - `instrumentation.ts` checks the configuration at startup and exits on an invalid one (missing or short secrets in
   staging and production, wrong thresholds).
 - Real adapters: `SecureCodeGenerator` (`crypto.randomInt`), `HmacSecretHasher` (HMAC-SHA256 keyed with
   `OTP_PEPPER`), `DailySaltedConnectionKeys` (HMAC of the IP address with a random salt replaced every UTC day).
 - Sessions: `tg_session` cookie (random token + HMAC signature with `SESSION_SECRET`; httpOnly, Secure, SameSite=Lax,
   30 days), server-side session extended at each read, cookie lifetime refreshed by `proxy.ts`; a new token at every
-  sign-in. In memory for now (one process); moves to Postgres with the database.
+  sign-in. Stored through `SessionRepository` (only the token's SHA-256).
+- Each code request first runs `purgeExpiredRecords` (settled codes, requests past the hour, expired sessions).
 - Test-only `GET /api/test/otp`: see docs/10.
 
 ## Infrastructure

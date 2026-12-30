@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function SpacePage() {
   const cookie = (await cookies()).get(SESSION_COOKIE)?.value;
   const s = services();
-  const candidateId = s.sessions.read(cookie, s.clock.now());
+  const candidateId = await s.sessions.read(cookie, s.clock.now());
   if (candidateId === null) redirect("/connexion");
   return (
     <>

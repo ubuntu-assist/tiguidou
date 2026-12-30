@@ -13,6 +13,12 @@
 | Transcripts, texts, evaluations | personal | while account active; pseudonymised for evals |
 | Official result documents | sensitive | document deleted 30 days after verification; extracted scores kept with consent |
 | Payment records | financial/legal | as required by accounting law (TODO(verify) duration); pseudonymised on account deletion, visible only to accounting |
+| Sign-in codes (keyed hash only) | security | deleted once expired and no longer locking the phone |
+| Code requests (phone, salted IP hash) | security | deleted once older than the one-hour counting window |
+| Sessions (SHA-256 of the token only) | security | deleted once expired (30 days after the last use) |
+
+Expired records are **deleted**, not flagged: `purgeExpiredRecords` (domain) runs on each code request for now and
+moves to a scheduled Inngest purge later.
 
 ## Consent (feature `conformite.feature`)
 - Before the first recording: clear screen « Ta voix sera enregistrée pour évaluer ton oral… » with retention period;
@@ -67,7 +73,11 @@
   request carries the `E2E_TEST_TOKEN` header value; otherwise it answers 404. A unit test proves the 404 in staging
   and production.
 - Phone numbers normalised to E.164: CM +237 (9 digits), CI +225 (10 digits).
-- Sessions: httpOnly, secure, SameSite=Lax cookie; rotated at sign-in; 30-day sliding expiry.
+- Sessions: httpOnly, secure, SameSite=Lax cookie holding a random 32-byte token signed with `SESSION_SECRET`;
+  storage keeps only the token's SHA-256, so a database leak cannot be replayed as cookies; rotated at sign-in;
+  30-day sliding expiry.
+- Database: `DATABASE_URL` required in staging and production, over TLS with a verified server certificate (URL
+  settings that weaken it are refused at startup); one pool per process (`DB_POOL_MAX`, default 10).
 - Webhooks: signature verification + status re-check; replay protection.
 - Object storage: private buckets, signed URLs (≤ 10 min), server-side encryption.
 - Secrets in the platform secret manager; `.env.example` only in git; secret scanning in CI.

@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@tiguidou/config": "workspace:*",
+    "@tiguidou/db": "workspace:*",
     "@tiguidou/domain": "workspace:*",
     "@tiguidou/test-support": "workspace:*",
     "@tiguidou/ui": "workspace:*",

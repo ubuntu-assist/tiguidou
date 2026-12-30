@@ -8,5 +8,5 @@ export const dynamic = "force-dynamic";
  * in-memory services are only reached after those checks.
  */
 export function GET(request: Request): Response {
-  return handleTestOtpRequest(request, process.env, (phone) => services().otp.lastCodeSentTo(phone));
+  return handleTestOtpRequest(request, process.env, (phone) => services().testOtp?.lastCodeSentTo(phone));
 }
