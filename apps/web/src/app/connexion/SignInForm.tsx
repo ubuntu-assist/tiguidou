@@ -26,7 +26,7 @@ export function SignInForm() {
         <input type="hidden" name="country" value={state.country} />
         <input type="hidden" name="phone" value={state.phone} />
         <label className={LABEL}>
-          Code reçu
+          Code reçu (6 chiffres)
           <input
             name="code"
             className={`${FIELD} tracking-widest`}
@@ -68,8 +68,7 @@ export function SignInForm() {
         />
       </label>
       <fieldset>
-        <legend className={LABEL}>Recevoir le code</legend>
-        <div className="mt-2 flex gap-6">
+        <div className="flex gap-6">
           <label className="flex min-h-11 items-center gap-2 text-base">
             <input
               type="radio"

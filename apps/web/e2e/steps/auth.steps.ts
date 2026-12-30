@@ -48,7 +48,7 @@ When(
     await page.getByLabel("Ton numéro de téléphone").fill(person.raw);
     await page.getByLabel(channel).check();
     await page.getByRole("button", { name: "Recevoir mon code" }).click();
-    await expect(page.getByLabel("Code reçu")).toBeVisible();
+    await expect(page.getByLabel("Code reçu (6 chiffres)")).toBeVisible();
   },
 );
 
@@ -61,7 +61,7 @@ When(/^(?:elle|il) saisit le code reçu$/, async ({ page, request, scenario }) =
   });
   expect(response.status(), "the test endpoint did not give the code").toBe(200);
   const { code } = (await response.json()) as { code: string };
-  await page.getByLabel("Code reçu").fill(code);
+  await page.getByLabel("Code reçu (6 chiffres)").fill(code);
   await page.getByRole("button", { name: "Me connecter" }).click();
 });
 
