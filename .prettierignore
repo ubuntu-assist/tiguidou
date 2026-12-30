@@ -9,3 +9,4 @@ services/audio-ml/
 packages/contracts/src/generated/
 packages/contracts/openapi.json
 packages/ui/tokens.css
+packages/db/migrations/

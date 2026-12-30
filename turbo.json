@@ -3,7 +3,7 @@
   "tasks": {
     "lint": { "outputs": [] },
     "typecheck": { "outputs": [] },
-    "test:unit": { "outputs": [] },
+    "test:unit": { "outputs": [], "env": ["DATABASE_URL", "CI"] },
     "dev": { "cache": false, "persistent": true }
   }
 }
