@@ -177,3 +177,6 @@ docs/                        product, domain, architecture, ADRs
 - Ambiguous behaviour → ask or `/scenarios`; never guess silently.
 - New dependency or vendor, data-losing migration, money, audio retention → ADR + ask before merging.
 - Exam facts you are not sure of → `TODO(verify)` with the official source; never invent.
+- **Stop for the human only when it is mandatory to proceed**: dependency approvals, scenario approvals, product
+  decisions, or content/facts you truly cannot continue without. Otherwise use test fixtures and neutral test values,
+  mark `TODO`, and keep going.
